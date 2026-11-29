@@ -123,19 +123,37 @@ alongside set dummies: every card in a set shares a release date, so age is a li
 of the set dummies. It is estimated in a separate model without set effects instead.
 Diagnostics: residual and Q-Q plots, the 10 largest residuals, and a leave-one-set-out refit.
 
-## Results summary (fill in after running)
+## Results summary
 
-> Placeholders: run the pipeline on real data, then fill these in.
+> Snapshot of 2026-11-29. Full tables in `reports/`.
 
-* Cards in universe: ___ ; usable after cleaning: ___ (main drop reason: ___)
-* Median PSA 10 / PSA 9 ratio: ___× (IQR ___ to ___)
-* **Gem-rate elasticity (main model): ___ (95% CI ___ to ___).**
-  A card with a 10% lower gem rate trades at a ___% higher premium, other things equal.
-* R²: simple ___ / main ___ / age ___
-* Leave-one-set-out: coefficient ranges from ___ to ___ (stable? ___)
-* Notable "mispriced-looking" cards (largest residuals): ___
-* EV example: grading ___ bought raw at $___ → expected profit $___, P(loss) ___%,
-  break-even raw price $___, break-even gem rate ___%.
+**Bottom line:** gem rate and the PSA 10 premium move together in the expected direction
+in simple models, but the link **does not survive set controls**. With 45 cards across 5 sets,
+the data can't separate "low gem rate" from "which set the card is in".
+
+* Cards in universe: 47; usable after cleaning: 45 (2 dropped for too few PSA 9 / PSA 10 sales,
+  see `reports/dropped_cards.csv`)
+* Median PSA 10 / PSA 9 ratio: **3.1×** (IQR 2.6× to 3.4×)
+* **Gem-rate elasticity (main model, with rarity + set controls): −0.10 (95% CI −1.60 to 1.39).**
+  A card with a 10% lower gem rate trades at roughly a 1% higher premium, but the interval is
+  so wide that the effect is indistinguishable from zero (p = 0.89).
+  * Without set controls the effect is clearer: −0.36 (CI −0.65 to −0.08, p = 0.01) in the
+    simple model and −0.45 (CI −0.83 to −0.07, p = 0.02) in the age model, i.e. roughly a 4–5%
+    higher premium per 10% lower gem rate.
+* R²: simple 0.18 / main 0.37 / age 0.31 (adjusted: 0.16 / 0.21 / 0.20)
+* Card age: no detectable effect (−0.015 per month, p = 0.38).
+* Leave-one-set-out: coefficient ranges from **−1.23 to +0.22**, **not stable**. It's only
+  significant when Stellar Crown is dropped, and the sign flips when Prismatic Evolutions or
+  Surging Sparks is dropped. One set is enough to change the conclusion.
+* Notable "mispriced-looking" cards (largest residuals): Terapagos ex (Stellar Crown) and
+  Salamence ex (Journey Together) trade at higher premiums than the model predicts (4.4× vs 2.5×;
+  4.6× vs 3.2×). Briar (Stellar Crown) and Dragapult ex (Prismatic Evolutions) trade lower
+  (1.9× vs 2.7×; 2.3× vs 3.3×).
+* EV example: grading Terapagos ex (pi_47314) bought raw at its $33.04 market median →
+  expected profit **−$2.05**, P(loss) 67%, break-even raw price $30.99, break-even gem rate 34.5%
+  (base scenario, with the 0.8 gem-rate haircut). The decision depends on the copy: it's +$6.77
+  if the pop report's 40.8% gem rate holds, +$15.59 for an above-average copy. Fees are still
+  placeholder values from `config/costs.yaml`.
 
 ![premium vs gem rate](reports/figures/log_premium_vs_log_gem_rate.png)
 
