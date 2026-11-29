@@ -1,0 +1,94 @@
+{
+ "pokeinvest_id": "pi_test",
+ "name": "Testmon ex #200",
+ "set_name": "Test Set",
+ "tcgplayer_id": "999999",
+ "currency": "USD",
+ "count": 8,
+ "filter": {
+  "grade": "PSA 10",
+  "days": 180
+ },
+ "sales": [
+  {
+   "date": "2026-11-01",
+   "price_usd": 240,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #0",
+   "url": null
+  },
+  {
+   "date": "2026-11-02",
+   "price_usd": 250,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #1",
+   "url": null
+  },
+  {
+   "date": "2026-11-03",
+   "price_usd": 260,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #2",
+   "url": null
+  },
+  {
+   "date": "2026-11-04",
+   "price_usd": 270,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #3",
+   "url": null
+  },
+  {
+   "date": "2026-11-05",
+   "price_usd": 280,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #4",
+   "url": null
+  },
+  {
+   "date": "2026-11-06",
+   "price_usd": 250,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 10 #5",
+   "url": null
+  },
+  {
+   "date": "2026-11-08",
+   "price_usd": 900,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "LOT of 3 Testmon ex PSA 10",
+   "url": null
+  },
+  {
+   "date": "2026-11-09",
+   "price_usd": 2500,
+   "grader": "PSA",
+   "grade": "10",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex PSA 10 GEM",
+   "url": null
+  }
+ ]
+}

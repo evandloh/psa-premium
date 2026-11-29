@@ -1,0 +1,52 @@
+# Pipeline settings. Everything tunable lives here, not in code.
+
+api:
+  base_url: "https://www.pokeinvest.io"
+  # Free tier = 1,000 calls/month. We stop at 900 to leave headroom for
+  # manual testing and for any call the server counts that we didn't expect.
+  monthly_budget: 900
+  # Polite rate: at most one request per second.
+  min_seconds_between_calls: 1.0
+  # Network errors / 5xx are retried at most this many times (429 never is).
+  max_retries: 2
+  backoff_seconds: 2.0        # wait 2s, then 4s (doubles each retry)
+  timeout_seconds: 20
+  # /api/search is documented as keyless, so it probably does not use the
+  # monthly quota. The docs don't say so explicitly, so we count it anyway
+  # (conservative). Set false if you confirm it is free.
+  count_search_against_budget: true
+
+cache:
+  # A cached response younger than this many days is reused instead of
+  # spending a call.
+  freshness_days:
+    prices: 7
+    sales: 7
+    population: 30
+    price_history: 7
+    search: 30
+
+fetch:
+  sales_days: 180                       # look-back passed to /api/sales
+  sales_grades: ["PSA 9", "PSA 10"]     # grade strings exactly as the API expects
+
+universe:
+  results_per_query: 5        # candidates shown per search (API max is 25)
+  # "Skip bulk": cards below these thresholds don't have enough graded
+  # trading to estimate a premium.
+  min_psa10_usd: 25
+  min_psa_population: 50
+  # In --auto mode, a top match scoring below this is flagged for review.
+  min_confidence: 0.75
+
+features:
+  price_window_days: 90       # sales older than this (vs. as-of date) are ignored
+  min_sales_per_grade: 5      # need at least this many sales for a PSA 9 AND a PSA 10 price
+  outlier_multiple: 3.0       # keep sales within [median / 3, median * 3]
+  # Listing titles with these words are usually not a single clean copy.
+  title_exclude_keywords: ["lot", "bundle", "proxy", "custom", "reprint", "orica", "fake", "replica"]
+
+analysis:
+  # Categorical levels with fewer cards than this are merged into "Other".
+  # A level with one card gets leverage = 1, which breaks HC3 standard errors.
+  min_category_count: 3

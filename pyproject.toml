@@ -1,0 +1,17 @@
+# Minimal packaging so `pip install -e .` makes `psa_premium` importable from
+# scripts, tests, the notebook, and `python -m psa_premium.ev`.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psa-premium"
+version = "0.1.0"
+description = "What drives the PSA 10 premium? Pricing grade risk in modern Pokemon cards."
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

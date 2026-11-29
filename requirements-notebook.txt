@@ -1,0 +1,4 @@
+# Only needed to open/execute notebooks/analysis.ipynb (kept separate so the
+# core pipeline stays on the minimal dependency list).
+-r requirements.txt
+notebook==7.6.5

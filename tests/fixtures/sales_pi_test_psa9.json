@@ -1,0 +1,84 @@
+{
+ "pokeinvest_id": "pi_test",
+ "name": "Testmon ex #200",
+ "set_name": "Test Set",
+ "tcgplayer_id": "999999",
+ "currency": "USD",
+ "count": 7,
+ "filter": {
+  "grade": "PSA 9",
+  "days": 180
+ },
+ "sales": [
+  {
+   "date": "2026-11-01",
+   "price_usd": 90,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 9 #0",
+   "url": null
+  },
+  {
+   "date": "2026-11-02",
+   "price_usd": 95,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 9 #1",
+   "url": null
+  },
+  {
+   "date": "2026-11-03",
+   "price_usd": 100,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 9 #2",
+   "url": null
+  },
+  {
+   "date": "2026-11-04",
+   "price_usd": 105,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 9 #3",
+   "url": null
+  },
+  {
+   "date": "2026-11-05",
+   "price_usd": 110,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex 200 PSA 9 #4",
+   "url": null
+  },
+  {
+   "date": "2026-11-07",
+   "price_usd": 100,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex PSA 9 card slot sleeve",
+   "url": null
+  },
+  {
+   "date": "2026-05-01",
+   "price_usd": 500,
+   "grader": "PSA",
+   "grade": "9",
+   "platform": "eBay",
+   "sale_type": "auction",
+   "title": "Testmon ex PSA 9 old",
+   "url": null
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+# What drives the PSA 10 premium? Pricing grade risk in modern Pokémon cards
+
+**Data: [Prices by PokeInvest](https://www.pokeinvest.io)**
+
+## The question
+
+A modern chase card in a PSA 10 slab often sells for 2–10× the same card in a PSA 9.
+The only difference is a grading opinion about centering, corners, edges and surface.
+That makes the PSA 10 premium a price on **grade risk**: when you buy a raw card,
+you are holding a lottery ticket whose payoff depends on the grade it gets.
+
+* **Q1 (explanatory):** across chase cards from recent sets, what explains the size of
+  the PSA 10 / PSA 9 price ratio? Hypothesis: cards with a **low gem rate**
+  (PSA 10 count / total graded) carry **bigger premiums**, because a 10 is scarcer.
+  Controls: PSA 9 price level, rarity type, set (and card age in an alternative model).
+* **Q2 (applied):** for a given raw card, is grading it worth it? An expected-value
+  calculator built from the grade distribution, prices by grade, and costs.
+
+Why it matters: this is pricing a discrete payoff distribution, net of transaction costs,
+with probabilities estimated from a biased sample. The same structure shows up across
+trading problems. The project also covers the plumbing: a rate-limited data source, data
+cleaning, robust inference, and being explicit about what the data can't tell you.
+
+## Data source and its limits
+
+All market data comes from the **PokeInvest API** (https://www.pokeinvest.io/data-api).
+Docs were checked against the live site and `openapi.json` on 2026-11-27.
+
+| Endpoint | Used for | Key? |
+|---|---|---|
+| `GET /api/search?q=&limit=` | finding card IDs (`pi_…`) | no |
+| `GET /api/prices/{id}` | median raw + graded prices, sale counts (fallback prices, raw price) | yes |
+| `GET /api/population/{id}` | PSA 1–10 counts, total, gem rate | yes |
+| `GET /api/sales/{id}?grade=PSA 10&days=180` | up to 500 newest individual sales | yes |
+| `GET /api/price-history/{id}?grade=PSA 10` | dated price series (optional, `--history`) | yes |
+
+Limits to keep in mind:
+
+* **Free tier: 1,000 calls / calendar month.** See the budget design below.
+* Prices are **medians of observed sales**. Unsold listings, private deals and hidden best-offer
+  discounts are invisible, so sold-price data may run high.
+* Search returns no rarity or official card number, so `rarity_type` comes from `config/sets.yaml`,
+  entered by hand.
+* PokeInvest already holds back some sales (lots, proxies, other printings) by default. Our own
+  keyword/outlier filters are a second layer on top.
+
+## API budget design
+
+The free key allows 1,000 calls a month, so the pipeline is designed around that number:
+
+* **Disk cache.** Every raw response is saved to `data/raw/{endpoint}/{key}_{YYYY-MM-DD}.json`.
+  A response younger than its freshness window (prices/sales **7 days**, population **30 days**,
+  configurable in `config/settings.yaml`) is reused, so the call is never paid for twice. The
+  database can be rebuilt from these files at zero cost.
+* **Persistent counter.** `data/api_usage.json` counts calls per calendar month and per endpoint.
+  Each call is checked against a budget (default **900**, leaving headroom) *before* it is sent.
+  Every request actually sent counts, including failed ones: over-counting is safe,
+  under-counting isn't. Remaining budget is logged at the end of every run.
+* **`--dry-run`** on `build_universe.py` and `fetch.py` prints how many calls a run *would* make
+  (cache hits excluded) and warns if that exceeds the remaining budget.
+* **429 stops the run cleanly** (no retry loop). 401 (missing/unknown/exhausted key) also stops it.
+  404 skips that card. Network errors and 5xx are retried **at most twice** with 2 s → 4 s backoff.
+* **Polite rate:** at most 1 request per second.
+* Search is documented as keyless. The docs don't say whether it counts toward the quota, so it is
+  counted anyway (`count_search_against_budget: true`).
+
+**Cost of a run** (47-card example universe): first fetch = 47 × 4 = **188** calls
+(prices + population + PSA 9 sales + PSA 10 sales). Later weekly runs = 47 × 3 = **141**
+(population is still fresh). A 4-week month ≈ 188 + 3 × 141 = **611** calls. Weekly runs fit the
+900 budget up to roughly 65 cards; past that, fetch every two weeks. `--history` adds 2 calls per card.
+
+## Setup
+
+```bash
+cd psa-premium
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .                       # makes `psa_premium` importable everywhere
+pip install -r requirements-notebook.txt   # only if you want to run the notebook
+
+cp .env.example .env                   # then paste your key into .env
+# free key: https://www.pokeinvest.io/data-api/free
+```
+
+`.env` is git-ignored. The key is read from `POKEINVEST_API_KEY` and is never written in code.
+
+## How to run each step
+
+```bash
+# 1. Card universe (edit config/sets.yaml first; every entry is marked "# VERIFY")
+python scripts/build_universe.py --dry-run     # how many searches?
+python scripts/build_universe.py               # interactive: confirm each match
+python scripts/build_universe.py --auto        # or: take top match, flag weak ones for review
+#   -> data/universe.csv
+
+# 2. Fetch data (run weekly to build a time series of snapshots)
+python scripts/fetch.py --dry-run              # how many calls? within budget?
+python scripts/fetch.py                        # -> data/cards.db
+python scripts/fetch.py --history              # optional: + price history (2 extra calls/card)
+
+# 3. Q1 analysis (zero API calls)
+python scripts/run_analysis.py                 # -> reports/*.csv, reports/figures/*.png
+jupyter notebook notebooks/analysis.ipynb      # the narrated version
+
+# 4. Q2 grading EV (zero API calls; set config/costs.yaml first!)
+python -m psa_premium.ev --id pi_54062 --raw 40
+python -m psa_premium.ev --id pi_54062 --raw 40 --condition 1.3 --plot
+python -m psa_premium.ev --raw 40 --pop "10=500,9=1200,8=300,7=50" --prices "10=300,9=120"
+
+# Tests (no network)
+pytest
+```
+
+## Method in one paragraph
+
+For each card, PSA 9 and PSA 10 prices are the **median of individual sales in the last 90 days**,
+after dropping lot/bundle/proxy/custom/reprint titles and any sale outside
+[median / 3, median × 3]. If a grade has fewer than 5 such sales, PokeInvest's own median is used
+instead (when *it* has ≥ 5 sales), and the source is recorded. Otherwise the card is dropped, with
+the reason logged. Then `log_premium = ln(PSA10 / PSA9)` is regressed on `ln(gem rate)`,
+`ln(PSA 9 price)`, rarity type and set, with **HC3 robust standard errors**. Card age can't sit
+alongside set dummies: every card in a set shares a release date, so age is a linear combination
+of the set dummies. It is estimated in a separate model without set effects instead.
+Diagnostics: residual and Q-Q plots, the 10 largest residuals, and a leave-one-set-out refit.
+
+## Results summary (fill in after running)
+
+> Placeholders: run the pipeline on real data, then fill these in.
+
+* Cards in universe: ___ ; usable after cleaning: ___ (main drop reason: ___)
+* Median PSA 10 / PSA 9 ratio: ___× (IQR ___ to ___)
+* **Gem-rate elasticity (main model): ___ (95% CI ___ to ___).**
+  A card with a 10% lower gem rate trades at a ___% higher premium, other things equal.
+* R²: simple ___ / main ___ / age ___
+* Leave-one-set-out: coefficient ranges from ___ to ___ (stable? ___)
+* Notable "mispriced-looking" cards (largest residuals): ___
+* EV example: grading ___ bought raw at $___ → expected profit $___, P(loss) ___%,
+  break-even raw price $___, break-even gem rate ___%.
+
+![premium vs gem rate](reports/figures/log_premium_vs_log_gem_rate.png)
+
+## ⚠️ Population-report bias (read before trusting the EV calculator)
+
+The EV calculator estimates P(grade) from the card's PSA **population report**. That report
+**overstates the gem rate a random raw copy will get**. People inspect cards before paying to
+grade them and only submit copies they expect to score well; off-center or scratched copies
+never get submitted. The population is a curated sample, not a random one.
+
+So by default P(10) is **multiplied by a haircut** (`gem_rate_haircut: 0.8` in `config/costs.yaml`),
+and the removed probability is spread over grades 1–9 in proportion to their population shares.
+0.8 is a judgment call, not an estimate. The calculator therefore also reports the uncorrected
+"pop report as-is" scenario and an "optimistic copy" scenario (`optimistic_gem_multiplier`), and
+can plot EV as the gem rate moves ±50% (`--plot`). If the decision flips inside that range, the
+honest answer is "it depends on your copy".
+
+The same bias affects Q1: gem rate there means "gem rate among submitted copies".
+
+## Other limitations
+
+* **Small N** (~50 cards, 5 sets): wide intervals, and 5 sets can't pin down set-level effects.
+* **Correlation, not causation.** Gem rate isn't randomly assigned; popular cards are graded more,
+  which changes both who submits and who buys.
+* **One snapshot of a young, hype-driven market.** Re-run weekly and check stability.
+* **Fees are placeholders.** All costs in `config/costs.yaml` are marked `# SET ME`.
+
+## Project layout
+
+```
+config/       settings.yaml (budget, freshness, thresholds), sets.yaml (universe), costs.yaml (fees)
+src/psa_premium/
+  config.py   paths + YAML loading          budget.py   monthly call counter
+  cache.py    dated raw-response cache      client.py   API client (cache → budget → rate limit → request)
+  universe.py search matching               db.py       SQLite schema + writers
+  fetch.py    per-card fetch loop           features.py cleaning + features
+  analysis.py regressions + diagnostics     ev.py       grading EV calculator + CLI
+  plots.py    charts (with attribution)
+scripts/      build_universe.py, fetch.py, run_analysis.py
+notebooks/    analysis.ipynb
+tests/        pytest suite + fixtures/ (no network)
+```
+
+## Attribution
+
+Prices by PokeInvest — https://www.pokeinvest.io. The free API tier requires this credit wherever
+the data appears. It is on this README, at the top of the notebook, and in the footer of every
+saved chart.

@@ -1,0 +1,24 @@
+{
+  "pokeinvest_id": "pi_test",
+  "name": "Testmon ex #200",
+  "set_name": "Test Set",
+  "tcgplayer_id": "999999",
+  "currency": "USD",
+  "method": "fixture",
+  "page_url": "https://www.pokeinvest.io/card/test-set/testmon-ex-200",
+  "buy_url": null,
+  "best_live_listing": null,
+  "ungraded": {"median_usd": 40.0, "low_usd": 30.0, "high_usd": 55.0, "sales": 50, "window_days": 30,
+               "newest_sale": {"usd": 41.0, "date": "2026-11-18"}, "change_vs_previous_window": 0.02},
+  "graded": [
+    {"grader": "PSA", "grade": "10", "median_usd": 260.0, "low_usd": 220.0, "high_usd": 300.0, "sales": 4, "window_days": 90,
+     "newest_sale": {"usd": 255.0, "date": "2026-11-15"}, "change_vs_previous_window": -0.05},
+    {"grader": "PSA", "grade": "9", "median_usd": 95.0, "low_usd": 80.0, "high_usd": 110.0, "sales": 12, "window_days": 90,
+     "newest_sale": {"usd": 99.0, "date": "2026-11-17"}, "change_vs_previous_window": 0.0},
+    {"grader": "PSA", "grade": "8", "median_usd": 60.0, "low_usd": 50.0, "high_usd": 70.0, "sales": 2, "window_days": 90,
+     "newest_sale": {"usd": 60.0, "date": "2026-10-01"}, "change_vs_previous_window": null},
+    {"grader": "CGC", "grade": "Pristine 10", "median_usd": 300.0, "low_usd": 280.0, "high_usd": 320.0, "sales": 3, "window_days": 90,
+     "newest_sale": {"usd": 300.0, "date": "2026-11-01"}, "change_vs_previous_window": null}
+  ],
+  "population": {"psa_total": 1000, "psa_10": 250, "cgc_total": 80, "psa_last_updated": "2026-11-10"}
+}

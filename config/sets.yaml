@@ -1,0 +1,84 @@
+# Card universe: modern English Scarlet & Violet-era sets and their chase cards.
+#
+# THIS IS AN EXAMPLE. Every entry is marked "# VERIFY": check the set name,
+# release date, card name, number and rarity yourself before trusting it.
+#
+# Fields per set:
+#   name          set name as PokeInvest spells it (used to score search matches)
+#   release_date  English release date (drives card_age_months)
+#   cards         chase cards; each has
+#       name         card name as printed
+#       number       collector number (matched against "#NNN" in the API name)
+#       rarity_type  one of: SIR (special illustration rare), IR (illustration
+#                    rare), HR (hyper/gold rare), UR (ultra/full art rare)
+#       query        optional; overrides the default search "<name> <number>"
+#
+# PokeInvest search returns no rarity, so rarity_type comes only from here.
+
+sets:
+  - name: "Stellar Crown"                     # VERIFY
+    release_date: "2024-09-13"                # VERIFY
+    cards:
+      - {name: "Terapagos ex", number: "170", rarity_type: SIR}             # VERIFY
+      - {name: "Terapagos ex", number: "173", rarity_type: HR}              # VERIFY
+      - {name: "Lacey", number: "172", rarity_type: SIR}                    # VERIFY
+      - {name: "Briar", number: "171", rarity_type: SIR}                    # VERIFY
+      - {name: "Galvantula ex", number: "168", rarity_type: SIR}            # VERIFY
+      - {name: "Squirtle", number: "148", rarity_type: IR}                  # VERIFY
+      - {name: "Bulbasaur", number: "143", rarity_type: IR}                 # VERIFY
+      - {name: "Terapagos ex", number: "128", rarity_type: UR}              # VERIFY
+      - {name: "Galvantula ex", number: "159", rarity_type: UR}             # VERIFY
+
+  - name: "Surging Sparks"                    # VERIFY
+    release_date: "2024-11-08"                # VERIFY
+    cards:
+      - {name: "Pikachu ex", number: "238", rarity_type: SIR}               # VERIFY
+      - {name: "Pikachu ex", number: "247", rarity_type: HR}                # VERIFY
+      - {name: "Latias ex", number: "239", rarity_type: SIR}                # VERIFY
+      - {name: "Milotic ex", number: "237", rarity_type: SIR}               # VERIFY
+      - {name: "Alolan Exeggutor ex", number: "242", rarity_type: SIR}      # VERIFY
+      - {name: "Archaludon ex", number: "241", rarity_type: SIR}            # VERIFY
+      - {name: "Durant ex", number: "236", rarity_type: SIR}                # VERIFY
+      - {name: "Latios", number: "203", rarity_type: IR}                    # VERIFY
+      - {name: "Pikachu ex", number: "219", rarity_type: UR}                # VERIFY
+      - {name: "Durant ex", number: "215", rarity_type: UR}                 # VERIFY
+
+  - name: "Prismatic Evolutions"              # VERIFY
+    release_date: "2025-01-17"                # VERIFY
+    cards:
+      - {name: "Umbreon ex", number: "161", rarity_type: SIR}               # VERIFY
+      - {name: "Sylveon ex", number: "156", rarity_type: SIR}               # VERIFY
+      - {name: "Espeon ex", number: "155", rarity_type: SIR}                # VERIFY
+      - {name: "Glaceon ex", number: "150", rarity_type: SIR}               # VERIFY
+      - {name: "Leafeon ex", number: "144", rarity_type: SIR}               # VERIFY
+      - {name: "Flareon ex", number: "146", rarity_type: SIR}               # VERIFY
+      - {name: "Vaporeon ex", number: "149", rarity_type: SIR}              # VERIFY
+      - {name: "Jolteon ex", number: "153", rarity_type: SIR}               # VERIFY
+      - {name: "Eevee ex", number: "167", rarity_type: SIR}                 # VERIFY
+      - {name: "Dragapult ex", number: "165", rarity_type: SIR}             # VERIFY
+
+  - name: "Journey Together"                  # VERIFY
+    release_date: "2025-03-28"                # VERIFY
+    cards:
+      - {name: "Lillie's Clefairy ex", number: "184", rarity_type: SIR}     # VERIFY
+      - {name: "N's Zoroark ex", number: "185", rarity_type: SIR}           # VERIFY
+      - {name: "Iono's Bellibolt ex", number: "183", rarity_type: SIR}      # VERIFY
+      - {name: "Hop's Zacian ex", number: "186", rarity_type: SIR}          # VERIFY
+      - {name: "Salamence ex", number: "187", rarity_type: SIR}             # VERIFY
+      - {name: "Lillie's Clefairy ex", number: "173", rarity_type: UR}      # VERIFY
+      - {name: "Lillie's Ribombee", number: "164", rarity_type: IR}         # VERIFY
+      - {name: "N's Reshiram", number: "167", rarity_type: IR}              # VERIFY
+
+  - name: "Destined Rivals"                   # VERIFY
+    release_date: "2025-05-30"                # VERIFY
+    cards:
+      - {name: "Team Rocket's Mewtwo ex", number: "231", rarity_type: SIR}  # VERIFY
+      - {name: "Ethan's Ho-Oh ex", number: "230", rarity_type: SIR}         # VERIFY
+      - {name: "Cynthia's Garchomp ex", number: "232", rarity_type: SIR}    # VERIFY
+      - {name: "Team Rocket's Moltres ex", number: "229", rarity_type: SIR} # VERIFY
+      - {name: "Team Rocket's Nidoking ex", number: "233", rarity_type: SIR}# VERIFY
+      - {name: "Arven's Mabosstiff ex", number: "235", rarity_type: SIR}    # VERIFY
+      - {name: "Team Rocket's Mewtwo ex", number: "240", rarity_type: HR}   # VERIFY
+      - {name: "Team Rocket's Mewtwo ex", number: "213", rarity_type: UR}   # VERIFY
+      - {name: "Ethan's Ho-Oh ex", number: "209", rarity_type: UR}          # VERIFY
+      - {name: "Team Rocket's Moltres ex", number: "208", rarity_type: UR}  # VERIFY

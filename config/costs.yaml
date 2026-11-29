@@ -1,0 +1,26 @@
+# Costs for the grading EV calculator.
+# Every number is a PLACEHOLDER. PSA and marketplace fees change often, so
+# look up the current values and replace each "# SET ME" line.
+
+grading_fee_usd: 25.00          # SET ME: PSA service level fee per card
+shipping_insurance_usd: 10.00   # SET ME: per-card share of shipping both ways + insurance
+selling_fee_pct: 0.13           # SET ME: marketplace + payment fees, as a fraction of sale price
+
+# Population reports overstate the gem rate of a random raw copy, because
+# people only submit copies they expect to grade well. P(10) from the pop
+# report is multiplied by this factor; the removed probability is spread over
+# grades 1-9 in proportion to their population shares (so mostly to PSA 9).
+# 1.0 = trust the pop report as-is.
+gem_rate_haircut: 0.8           # SET ME (judgment call)
+
+# "Optimistic copy" scenario: multiplies P(10) by this factor (capped so
+# probabilities stay valid), taking the mass proportionally from other grades.
+optimistic_gem_multiplier: 1.5  # SET ME (judgment call)
+
+# Price fallback for grades without enough sales: grade 8 and below are
+# assumed to sell for raw_price * this factor. Flagged in the output.
+low_grade_price_factor: 1.0     # SET ME
+fallback_max_grade: 8           # grades <= this use the fallback if unpriced
+
+# Minimum sales needed before a grade's price is trusted.
+min_sales_for_price: 3

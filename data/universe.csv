@@ -1,0 +1,48 @@
+pokeinvest_id,name,set_name,card_number,rarity_type,release_date,api_set_name,match_confidence,needs_review,query
+pi_47314,Terapagos ex,Stellar Crown,170,SIR,2024-09-13,Stellar Crown,1.0,False,Terapagos ex 170
+pi_47315,Terapagos ex,Stellar Crown,173,HR,2024-09-13,Stellar Crown,1.0,False,Terapagos ex 173
+pi_47212,Lacey,Stellar Crown,172,SIR,2024-09-13,Stellar Crown,1.0,False,Lacey 172
+pi_47087,Briar,Stellar Crown,171,SIR,2024-09-13,Stellar Crown,1.0,False,Briar 171
+pi_47165,Galvantula ex,Stellar Crown,168,SIR,2024-09-13,Stellar Crown,1.0,False,Galvantula ex 168
+pi_47306,Squirtle,Stellar Crown,148,IR,2024-09-13,Stellar Crown,1.0,False,Squirtle 148
+pi_47092,Bulbasaur,Stellar Crown,143,IR,2024-09-13,Stellar Crown,1.0,False,Bulbasaur 143
+pi_47313,Terapagos ex,Stellar Crown,128,UR,2024-09-13,Stellar Crown,1.0,False,Terapagos ex 128
+pi_47164,Galvantula ex,Stellar Crown,159,UR,2024-09-13,Stellar Crown,1.0,False,Galvantula ex 159
+pi_48259,Pikachu ex,Surging Sparks,238,SIR,2024-11-08,Surging Sparks,1.0,False,Pikachu ex 238
+pi_48260,Pikachu ex,Surging Sparks,247,HR,2024-11-08,Surging Sparks,1.0,False,Pikachu ex 247
+pi_48217,Latias ex,Surging Sparks,239,SIR,2024-11-08,Surging Sparks,1.0,False,Latias ex 239
+pi_48238,Milotic ex,Surging Sparks,237,SIR,2024-11-08,Surging Sparks,1.0,False,Milotic ex 237
+pi_48096,Alolan Exeggutor ex,Surging Sparks,242,SIR,2024-11-08,Surging Sparks,1.0,False,Alolan Exeggutor ex 242
+pi_48106,Archaludon ex,Surging Sparks,241,SIR,2024-11-08,Surging Sparks,1.0,False,Archaludon ex 241
+pi_48162,Durant ex,Surging Sparks,236,SIR,2024-11-08,Surging Sparks,1.0,False,Durant ex 236
+pi_48219,Latios,Surging Sparks,203,IR,2024-11-08,Surging Sparks,1.0,False,Latios 203
+pi_48258,Pikachu ex,Surging Sparks,219,UR,2024-11-08,Surging Sparks,1.0,False,Pikachu ex 219
+pi_48161,Durant ex,Surging Sparks,215,UR,2024-11-08,Surging Sparks,1.0,False,Durant ex 215
+pi_54062,Umbreon ex,Prismatic Evolutions,161,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Umbreon ex 161
+pi_54047,Sylveon ex,Prismatic Evolutions,156,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Sylveon ex 156
+pi_53949,Espeon ex,Prismatic Evolutions,155,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Espeon ex 155
+pi_53962,Glaceon ex,Prismatic Evolutions,150,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Glaceon ex 150
+pi_53996,Leafeon ex,Prismatic Evolutions,144,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Leafeon ex 144
+pi_53956,Flareon ex,Prismatic Evolutions,146,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Flareon ex 146
+pi_54064,Vaporeon ex,Prismatic Evolutions,149,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Vaporeon ex 149
+pi_53985,Jolteon ex,Prismatic Evolutions,153,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Jolteon ex 153
+pi_53945,Eevee ex,Prismatic Evolutions,167,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Eevee ex 167
+pi_53934,Dragapult ex,Prismatic Evolutions,165,SIR,2025-01-17,Prismatic Evolutions,1.0,False,Dragapult ex 165
+pi_57525,Lillie's Clefairy ex,Journey Together,184,SIR,2025-03-28,Journey Together,1.0,False,Lillie's Clefairy ex 184
+pi_57528,N's Zoroark ex,Journey Together,185,SIR,2025-03-28,Journey Together,1.0,False,N's Zoroark ex 185
+pi_57308,Iono's Bellibolt ex,Journey Together,183,SIR,2025-03-28,Journey Together,1.0,False,Iono's Bellibolt ex 183
+pi_57305,Hop's Zacian ex,Journey Together,186,SIR,2025-03-28,Journey Together,1.0,False,Hop's Zacian ex 186
+pi_57443,Salamence ex,Journey Together,187,SIR,2025-03-28,Journey Together,1.0,False,Salamence ex 187
+pi_57524,Lillie's Clefairy ex,Journey Together,173,UR,2025-03-28,Journey Together,1.0,False,Lillie's Clefairy ex 173
+pi_57526,Lillie's Ribombee,Journey Together,164,IR,2025-03-28,Journey Together,1.0,False,Lillie's Ribombee 164
+pi_57395,N's Reshiram,Journey Together,167,IR,2025-03-28,Journey Together,1.0,False,N's Reshiram 167
+pi_67806,Team Rocket's Mewtwo ex,Destined Rivals,231,SIR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Mewtwo ex 231
+pi_67732,Ethan's Ho-Oh ex,Destined Rivals,230,SIR,2025-05-30,Destined Rivals,1.0,False,Ethan's Ho-Oh ex 230
+pi_67702,Cynthia's Garchomp ex,Destined Rivals,232,SIR,2025-05-30,Destined Rivals,1.0,False,Cynthia's Garchomp ex 232
+pi_67874,Team Rocket's Moltres ex,Destined Rivals,229,SIR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Moltres ex 229
+pi_67881,Team Rocket's Nidoking ex,Destined Rivals,233,SIR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Nidoking ex 233
+pi_67671,Arven's Mabosstiff ex,Destined Rivals,235,SIR,2025-05-30,Destined Rivals,1.0,False,Arven's Mabosstiff ex 235
+pi_67870,Team Rocket's Mewtwo ex,Destined Rivals,240,HR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Mewtwo ex 240
+pi_67869,Team Rocket's Mewtwo ex,Destined Rivals,213,UR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Mewtwo ex 213
+pi_67731,Ethan's Ho-Oh ex,Destined Rivals,209,UR,2025-05-30,Destined Rivals,1.0,False,Ethan's Ho-Oh ex 209
+pi_67873,Team Rocket's Moltres ex,Destined Rivals,208,UR,2025-05-30,Destined Rivals,1.0,False,Team Rocket's Moltres ex 208

@@ -1,0 +1,11 @@
+{
+  "pokeinvest_id": "pi_test",
+  "tcgplayer_id": "999999",
+  "name": "Testmon ex #200",
+  "set_name": "Test Set",
+  "population": {"psa_10": 250, "psa_9": 500, "psa_8": 200, "psa_7": 30, "psa_6": 10,
+                 "psa_5": 5, "psa_4": 3, "psa_3": 1, "psa_2": 1, "psa_1": null, "total": 1000},
+  "gem_rate_pct": 25.0,
+  "psa_last_updated": "2026-11-10",
+  "method": "fixture"
+}
