@@ -221,6 +221,7 @@ republishing PokeInvest's data, so they are git-ignored. Rebuild them locally fr
 | File | Contents | Regenerate with |
 |---|---|---|
 | `reports/features.csv` | v1 modelling table: PSA 9/10 prices, sale counts, gem rate (45 cards) | `python scripts/run_analysis.py` |
+| `reports/top_residuals.csv` | v1 ten worst-fit cards, with their PSA 9/10 prices | `python scripts/run_analysis.py` |
 | `reports/phase2/sample.csv` | Phase 2 modelling table: PokeInvest PSA 9/10 medians, sales, windows, gem rate (1,392 cards) | `python scripts/run_phase2.py` |
 
 `data/cards.db` itself is git-ignored too. It is rebuilt from the cached raw responses in
