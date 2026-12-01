@@ -130,6 +130,6 @@ def test_rate_limit_spaces_requests(tmp_path, settings):
 
 
 def test_search_sends_no_key(tmp_path, settings):
-    client, session, _, _ = make_client(tmp_path, settings, [FakeResponse(200, load_fixture("search_umbreon.json"))])
-    client.search("Umbreon ex 161", limit=5)
+    client, session, _, _ = make_client(tmp_path, settings, [FakeResponse(200, load_fixture("search_testmon.json"))])
+    client.search("Testmon ex 200", limit=5)
     assert session.calls[0][2] == {}

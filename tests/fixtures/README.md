@@ -1,7 +1,8 @@
 # Test fixtures
 
-* `search_umbreon.json` is a real `/api/search` response (keyless endpoint), saved
-  by `build_universe.py`. Prices by PokeInvest (https://www.pokeinvest.io).
+* `search_testmon.json` is **hand-made** in the shape of an `/api/search` response.
+  The cards ("Testmon ex #200" and two decoys) and every number are invented.
+  No real API response is stored anywhere in this repo.
 * `prices_pi_test.json`, `population_pi_test.json` and `sales_pi_test_psa*.json` are
   **hand-made**. Their field names follow the PokeInvest docs / OpenAPI spec
   (https://www.pokeinvest.io/openapi.json), but every number is invented so the

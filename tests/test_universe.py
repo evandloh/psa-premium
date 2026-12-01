@@ -12,9 +12,14 @@ def test_score_full_and_partial():
     assert score_match(SPEC, "Umbreon EX #161", "Some Other Set") == 0.7        # wrong set
 
 
-def test_rank_real_search_fixture(settings):
-    matches = rank_matches(SPEC, load_fixture("search_umbreon.json"), settings)
-    assert matches[0].pokeinvest_id == "pi_54062" and matches[0].score == 1.0
+def test_rank_search_fixture(settings):
+    """Made-up search response: the exact card must outrank the same name in another
+    set and the same name with the wrong number, even though it isn't listed first."""
+    spec = CardSpec("Test Set", "2026-01-02", "Testmon ex", "200", "SIR", "Testmon ex 200")
+    matches = rank_matches(spec, load_fixture("search_testmon.json"), settings)
+    assert [m.pokeinvest_id for m in matches] == ["pi_test", "pi_test_other_set", "pi_test_wrong_number"]
+    assert [m.score for m in matches] == [1.0, 0.7, 0.5]
+    assert matches[0].bulk_reason is None and matches[1].bulk_reason is not None
 
 
 def test_bulk_reason(settings):
