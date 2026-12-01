@@ -35,18 +35,49 @@ DAYS_PER_MONTH = 365.25 / 12   # average month length, so age is in fractional m
 
 
 # --- step 0: load ---------------------------------------------------------------
-def load_inputs(conn: sqlite3.Connection) -> dict[str, pd.DataFrame]:
+def _latest_on_or_before(conn: sqlite3.Connection, table: str, max_snapshot: str) -> pd.DataFrame:
+    """Rows of each card's newest snapshot dated on or before `max_snapshot`."""
+    return db.read_table(conn, f"""
+        SELECT t.* FROM {table} t
+        JOIN (SELECT pokeinvest_id, MAX(snapshot_date) AS d FROM {table}
+              WHERE snapshot_date <= ? GROUP BY pokeinvest_id) m
+          ON t.pokeinvest_id = m.pokeinvest_id AND t.snapshot_date = m.d""", (max_snapshot,))
+
+
+def load_inputs(conn: sqlite3.Connection, card_ids: list[str] | None = None,
+                max_snapshot: str | None = None) -> dict[str, pd.DataFrame]:
     """Read the tables features need. Only PSA 9/10 sales are pulled.
 
     Why PSA only: CGC/BGS slabs trade at different prices for the "same"
     number, so mixing graders would blur the PSA 10 vs PSA 9 comparison.
+
+    `card_ids` restricts the analysis to those cards; `max_snapshot`
+    (ISO date) ignores snapshots and sales after it. Together they pin an
+    analysis to a fixed universe and date, so later fetches into the same
+    database can't change it (used for the v1 reports).
     """
-    return {
-        "cards": db.read_table(conn, "SELECT * FROM cards"),
-        "sales": db.read_table(conn, "SELECT * FROM sales WHERE grader = 'PSA' AND grade IN ('9', '10')"),
-        "population": db.latest_population(conn),
-        "prices": db.latest_prices(conn),
-    }
+    sales_sql = "SELECT * FROM sales WHERE grader = 'PSA' AND grade IN ('9', '10')"
+    if max_snapshot:
+        inputs = {
+            "cards": db.read_table(conn, "SELECT * FROM cards"),
+            "sales": db.read_table(conn, sales_sql + " AND sale_date <= ?", (max_snapshot,)),
+            "population": _latest_on_or_before(conn, "population_snapshots", max_snapshot),
+            "prices": _latest_on_or_before(conn, "price_snapshots", max_snapshot),
+        }
+    else:
+        inputs = {
+            "cards": db.read_table(conn, "SELECT * FROM cards"),
+            "sales": db.read_table(conn, sales_sql),
+            "population": db.latest_population(conn),
+            "prices": db.latest_prices(conn),
+        }
+    if card_ids is not None:
+        keep = set(card_ids)
+        inputs = {k: v[v["pokeinvest_id"].isin(keep)].reset_index(drop=True) for k, v in inputs.items()}
+        missing = keep - set(inputs["cards"]["pokeinvest_id"])
+        if missing:
+            log.warning("%d pinned card(s) not in the database: %s", len(missing), sorted(missing)[:5])
+    return inputs
 
 
 def default_as_of(inputs: dict[str, pd.DataFrame]) -> date:
@@ -205,6 +236,7 @@ def build_features(inputs: dict[str, pd.DataFrame], settings: dict[str, Any],
 
 
 def features_from_db(conn: sqlite3.Connection, settings: dict[str, Any],
-                     as_of: date | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+                     as_of: date | None = None, card_ids: list[str] | None = None,
+                     max_snapshot: str | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convenience wrapper: load tables then build features."""
-    return build_features(load_inputs(conn), settings, as_of)
+    return build_features(load_inputs(conn, card_ids, max_snapshot), settings, as_of)

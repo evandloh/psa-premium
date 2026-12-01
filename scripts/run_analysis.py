@@ -1,7 +1,13 @@
-"""Run the full Q1 analysis from data/cards.db and save tables + figures.
+"""v1 analysis (45 cards, 5 sets): the original Q1 results, pinned so they stay reproducible.
 
 Usage:
-    python scripts/run_analysis.py
+    python scripts/run_analysis.py               # rewrites reports/ (v1)
+    python scripts/run_analysis.py --out DIR     # write somewhere else (e.g. to compare)
+
+Pinned to the v1 universe and date: only the 47 cards in data/universe.csv,
+and only snapshots and sales dated on or before 2026-11-29. data/cards.db now
+also holds the Phase 1 collection (5,440 cards) and may get newer snapshots;
+neither can change these results. The all-sets analysis is scripts/run_phase2.py.
 
 Writes:
     reports/features.csv            modelling table (one row per card)
@@ -18,26 +24,39 @@ Prices by PokeInvest (https://www.pokeinvest.io).
 
 from __future__ import annotations
 
+import argparse
 import logging
+from pathlib import Path
 
 import pandas as pd
 
 from psa_premium import analysis, db, plots
 from psa_premium.config import find_project_root, load_settings, setup_logging
 from psa_premium.features import features_from_db
+from psa_premium.universe import read_universe
 
 log = logging.getLogger("run_analysis")
 
+# v1 = the snapshot the original README results describe.
+V1_AS_OF = "2026-11-29"
+
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=None, help="output folder (default: reports/)")
+    args = parser.parse_args()
+
     setup_logging()
     root = find_project_root()
     settings = load_settings(root)
-    reports, figs = root / "reports", root / "reports" / "figures"
-    reports.mkdir(exist_ok=True)
+    reports = args.out or root / "reports"
+    figs = reports / "figures"
+    reports.mkdir(parents=True, exist_ok=True)
 
+    v1_ids = [r["pokeinvest_id"] for r in read_universe(root / "data" / "universe.csv")]
+    log.info("v1: pinned to %d cards from data/universe.csv, snapshots <= %s", len(v1_ids), V1_AS_OF)
     conn = db.connect(root / "data" / "cards.db")
-    df, dropped = features_from_db(conn, settings)
+    df, dropped = features_from_db(conn, settings, card_ids=v1_ids, max_snapshot=V1_AS_OF)
     conn.close()
     df.to_csv(reports / "features.csv", index=False)
     dropped.to_csv(reports / "dropped_cards.csv", index=False)

@@ -59,3 +59,27 @@ def test_fetch_skips_404_and_stops_on_429(settings):
     assert report.stopped_reason is not None           # stopped at pi_limit, never reached pi_never
     ids = set(db.read_table(conn, "SELECT DISTINCT pokeinvest_id FROM population_snapshots")["pokeinvest_id"])
     assert ids == {"pi_ok", "pi_ok2"}
+
+
+def test_load_inputs_pins_cards_and_snapshot_date():
+    """v1 pinning: other cards and later snapshots/sales never reach the analysis."""
+    from psa_premium.features import load_inputs
+    conn = db.connect(":memory:")
+    db.upsert_cards(conn, [{"pokeinvest_id": c, "name": c, "set_name": "Test Set"} for c in ("pi_a", "pi_b")])
+    old, new = date(2026, 11, 29), date(2026, 12, 8)
+    for cid in ("pi_a", "pi_b"):
+        db.insert_prices(conn, cid, load_fixture("prices_pi_test.json"), old)
+        db.insert_population(conn, cid, load_fixture("population_pi_test.json"), old)
+    later = load_fixture("prices_pi_test.json")
+    later["graded"][0]["median_usd"] = 999.0                      # PSA 10 price changes next week
+    db.insert_prices(conn, "pi_a", later, new)
+    db.insert_sales(conn, "pi_a", {"sales": [{"date": "2026-12-05", "price_usd": 1.0,
+                                              "grader": "PSA", "grade": "10", "title": "x"}]})
+
+    pinned = load_inputs(conn, card_ids=["pi_a"], max_snapshot="2026-11-29")
+    assert set(pinned["cards"]["pokeinvest_id"]) == {"pi_a"}
+    assert set(pinned["prices"]["snapshot_date"]) == {"2026-11-29"}
+    assert 999.0 not in set(pinned["prices"]["median_usd"])
+    assert pinned["sales"].empty
+    unpinned = load_inputs(conn)
+    assert 999.0 in set(unpinned["prices"]["median_usd"]) and len(unpinned["cards"]) == 2

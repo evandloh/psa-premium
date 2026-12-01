@@ -123,8 +123,9 @@ python scripts/collect_sets.py --limit 5                   # probe: 5 cards
 python scripts/collect_sets.py                             # fetch the planned sets (~2 h at 1 call/s)
 
 # 3. Q1 analysis (zero API calls)
-python scripts/run_analysis.py                 # -> reports/*.csv, reports/figures/*.png
-jupyter notebook notebooks/analysis.ipynb      # the narrated version
+python scripts/run_analysis.py                 # v1 (45 cards, 5 sets) -> reports/*.csv, reports/figures/
+python scripts/run_phase2.py                   # all sets (1,392 cards, 56 sets) -> reports/phase2/
+jupyter notebook notebooks/analysis.ipynb      # the narrated v1 version
 
 # 4. Q2 grading EV (zero API calls; set config/costs.yaml first!)
 python -m psa_premium.ev --id pi_54062 --raw 40
@@ -147,9 +148,15 @@ alongside set dummies: every card in a set shares a release date, so age is a li
 of the set dummies. It is estimated in a separate model without set effects instead.
 Diagnostics: residual and Q-Q plots, the 10 largest residuals, and a leave-one-set-out refit.
 
-## Results summary
+## Results summary: v1 (45 cards, 5 sets)
 
-> Snapshot of 2026-11-29. Full tables in `reports/`.
+> **v1 (45 cards, 5 sets)**, snapshot of 2026-11-29. Full tables in `reports/`. These are the
+> original results, kept for comparison. `scripts/run_analysis.py` is pinned to the 47 cards in
+> `data/universe.csv` and to data dated on or before 2026-11-29, so it reproduces them byte-for-byte
+> even though `data/cards.db` now holds the Phase 1 collection.
+>
+> **The all-sets results (1,392 cards, 56 sets) are in [RESULTS.md](RESULTS.md).** They find a clear
+> negative within-set link between gem rate and premium, which v1 was too small to detect.
 
 **Bottom line:** gem rate and the PSA 10 premium move together in the expected direction
 in simple models, but the link **does not survive set controls**. With 45 cards across 5 sets,
@@ -205,6 +212,20 @@ The same bias affects Q1: gem rate there means "gem rate among submitted copies"
 * **One snapshot of a young, hype-driven market.** Re-run weekly and check stability.
 * **Fees are placeholders.** All costs in `config/costs.yaml` are marked `# SET ME`.
 
+## Regenerating the per-card tables (not in git)
+
+Two outputs are per-card tables of PokeInvest prices. Publishing them would come close to
+republishing PokeInvest's data, so they are git-ignored. Rebuild them locally from `data/cards.db`
+(no API calls):
+
+| File | Contents | Regenerate with |
+|---|---|---|
+| `reports/features.csv` | v1 modelling table: PSA 9/10 prices, sale counts, gem rate (45 cards) | `python scripts/run_analysis.py` |
+| `reports/phase2/sample.csv` | Phase 2 modelling table: PokeInvest PSA 9/10 medians, sales, windows, gem rate (1,392 cards) | `python scripts/run_phase2.py` |
+
+`data/cards.db` itself is git-ignored too. It is rebuilt from the cached raw responses in
+`data/raw/`, or by re-running `scripts/fetch.py` and `scripts/collect_sets.py`, which costs API calls.
+
 ## Project layout
 
 ```
@@ -215,8 +236,9 @@ src/psa_premium/
   universe.py search matching               db.py       SQLite schema + writers
   fetch.py    per-card fetch loop           features.py cleaning + features
   analysis.py regressions + diagnostics     ev.py       grading EV calculator + CLI
-  plots.py    charts (with attribution)
-scripts/      build_universe.py, fetch.py, run_analysis.py
+  plots.py    charts (with attribution)    catalog.py  TCGCSV set lists
+  collect.py  Phase 1 planning + fetch     scale.py    Phase 2 filters + clustered models
+scripts/      build_universe.py, fetch.py, collect_sets.py, run_analysis.py (v1), run_phase2.py
 notebooks/    analysis.ipynb
 tests/        pytest suite + fixtures/ (no network)
 ```

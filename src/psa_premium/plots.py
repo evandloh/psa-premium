@@ -184,3 +184,77 @@ def ev_sensitivity_plot(sens: pd.DataFrame, card_label: str, out_dir: Path, name
     ax.set(title=f"Grading EV vs gem rate: {card_label}", xlabel="Assumed P(PSA 10), %",
            ylabel="Expected profit per card, $")
     return save(fig, out_dir, name)
+
+
+# --- Phase 2 (all sets) ------------------------------------------------------------
+ERA_ORDER = ["Sun & Moon", "Sword & Shield", "Scarlet & Violet", "Mega Evolution"]
+
+
+def era_scatter(df: pd.DataFrame, out_dir: Path, slope: float | None = None,
+                name: str = "phase2_log_premium_vs_gem_rate") -> Path:
+    """ln(premium) vs gem rate (pp), colored + shaped by era, with a pooled OLS line.
+
+    The line is a plain pooled fit for orientation only; the main model's
+    within-set slope is reported in the text (`slope`).
+    """
+    fig, ax = plt.subplots(figsize=(8, 5.2))
+    eras = [e for e in ERA_ORDER if e in set(df["era"])]
+    for i, era in enumerate(eras):
+        sub = df[df["era"] == era]
+        ax.scatter(sub["gem_rate_pp"], sub["log_premium"], s=14, alpha=0.55,
+                   color=PALETTE[i], marker=MARKERS[i], linewidth=0,
+                   label=f"{era} (n={len(sub)})", zorder=3)
+    b1, b0 = np.polyfit(df["gem_rate_pp"], df["log_premium"], 1)
+    x = np.linspace(df["gem_rate_pp"].min(), df["gem_rate_pp"].max(), 100)
+    ax.plot(x, b0 + b1 * x, color=TEXT, linewidth=2, zorder=4,
+            label=f"pooled OLS: {b1:+.4f} per pp")
+    yt = np.log([1, 1.5, 2, 3, 5, 10, 20, 35])
+    ax.set_yticks(yt, [f"{v:g}x" for v in np.exp(yt).round(1)])
+    title = "PSA 10 premium vs gem rate, all sets"
+    if slope is not None:
+        title += f"\nwithin-set slope (main model): {slope:+.4f} per pp"
+    ax.set(title=title, xlabel="Gem rate (% of PSA-graded copies that got a 10)",
+           ylabel="PSA 10 price / PSA 9 price (log scale)")
+    ax.legend(loc="upper right", fontsize=8, markerscale=1.6)
+    return save(fig, out_dir, name)
+
+
+def loso_plot_all(loso: pd.DataFrame, full_coef: float, full_ci: tuple[float, float], out_dir: Path,
+                  name: str = "phase2_leave_one_set_out") -> Path:
+    """Main-model gem-rate coefficient with each set left out, one row per fold.
+
+    Shaded band: the full-sample 95% CI. Folds are sorted by coefficient so
+    the influential sets sit at the ends.
+    """
+    d = loso.sort_values("coef").reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(7.5, 0.19 * len(d) + 1.6))
+    y = np.arange(len(d))
+    ax.axvspan(*full_ci, color=PALETTE[0], alpha=0.10, linewidth=0, label="full-sample 95% CI")
+    ax.axvline(full_coef, color=PALETTE[0], linestyle="--", linewidth=1.2, label=f"full sample {full_coef:+.4f}")
+    ax.axvline(0, color=MUTED, linewidth=1)
+    ax.hlines(y, d["ci_low"], d["ci_high"], color=MUTED, linewidth=1)
+    ax.scatter(d["coef"], y, s=16, color=TEXT, zorder=3)
+    ax.set_yticks(y, [f"drop {s}" for s in d["set_dropped"]], fontsize=7)
+    ax.set_ylim(-1, len(d))
+    ax.grid(axis="y", visible=False)
+    ax.set(title=f"Leave-one-set-out ({len(d)} folds): coefficient on gem rate (pp)",
+           xlabel="Effect of +1 pp gem rate on ln(PSA 10/PSA 9), 95% CI clustered by set")
+    ax.legend(loc="lower right", fontsize=8)
+    return save(fig, out_dir, name)
+
+
+def premium_histogram_all(df: pd.DataFrame, out_dir: Path, name: str = "phase2_premium_hist") -> Path:
+    """Distribution of the PSA 10/PSA 9 ratio, log-spaced bins (it is right-skewed)."""
+    fig, ax = plt.subplots(figsize=(7.5, 4.3))
+    bins = np.geomspace(df["premium_ratio"].min(), df["premium_ratio"].max(), 40)
+    ax.hist(df["premium_ratio"], bins=bins, color=PALETTE[0], edgecolor="white", linewidth=0.8)
+    ax.set_xscale("log")
+    ticks = [1, 1.5, 2, 3, 5, 10, 20, 30]
+    ax.set_xticks(ticks, [f"{t:g}x" for t in ticks])
+    med = df["premium_ratio"].median()
+    ax.axvline(med, color=TEXT, linewidth=1.2, linestyle="--")
+    ax.annotate(f"median {med:.2f}x", (med, ax.get_ylim()[1] * 0.95), xytext=(5, 0),
+                textcoords="offset points", color=TEXT, fontsize=9, va="top")
+    ax.set(title=f"PSA 10 premium across {len(df):,} cards",
+           xlabel="PSA 10 price / PSA 9 price (log scale)", ylabel="Number of cards")
+    return save(fig, out_dir, name)
