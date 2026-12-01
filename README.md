@@ -350,3 +350,10 @@ Code written with AI assistance (Claude). Research question, data choices, and a
 Prices by PokeInvest — https://www.pokeinvest.io. The free API tier requires this credit wherever
 the data appears. It is on this README, at the top of the notebook, and in the footer of every
 saved chart.
+
+## License
+
+The code and write-up in this repository are released under the [MIT License](LICENSE).
+The license does not cover PokeInvest's data: prices and population data remain subject to
+[PokeInvest's](https://www.pokeinvest.io) terms, and none of it is stored in this repository.
+Set lists come from [TCGCSV](https://tcgcsv.com) (TCGplayer's catalog).
