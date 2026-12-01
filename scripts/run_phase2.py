@@ -9,6 +9,7 @@ reports/ stay untouched:
     dropout_by_set.csv          cards dropped at each filter step, by set
     sample.csv                  the modelling table (one row per usable card)
     robustness.csv              every specification side by side
+    rarity_set_cells.csv        how many rarity x set cells have 1, 2, 3-4, 5+ cards
     leave_one_set_out.csv       main-model coefficient with each set left out
     main_model_coefficients.csv all terms of the main model (set-clustered SEs)
     figures/*.png
@@ -25,7 +26,8 @@ from psa_premium import db, plots
 from psa_premium.config import find_project_root, load_settings, setup_logging
 from psa_premium.scale import (MAIN_FORMULA, TERM, FitResult, FilterRules, add_features,
                                apply_filters, dropout_report, fit_model, interpret,
-                               leave_one_set_out, load_cards, results_table)
+                               leave_one_set_out, load_cards, results_table, cell_size_summary,
+                               fit_interacted)
 
 log = logging.getLogger("run_phase2")
 
@@ -110,6 +112,7 @@ def main() -> None:
         fit_model(df, MAIN_FORMULA.replace("gem_rate_pp", "gem_rate_pp + log_psa9_price"),
                   "Main + ln(PSA 9 price) control", min_category_count=min_count,
                   note="caution: ln(PSA 9) is also in the outcome ln(P10/P9); mechanically related"),
+        fit_interacted(df, "Rarity x set (interacted) fixed effects"),
         fit_model(df, "log_premium ~ gem_rate_pp", "No fixed effects (gem rate only)",
                   min_category_count=min_count, note="pooled across sets and rarities"),
         fit_model(df, "log_premium ~ gem_rate_pp + C(rarity_type)",
@@ -123,6 +126,8 @@ def main() -> None:
     orig = original_45_card_row(root)
     if orig:
         rows.append(orig)
+    cells = cell_size_summary(df)
+    cells.to_csv(out / "rarity_set_cells.csv", index_label="cell_size")
     robust = results_table(rows)
     robust.to_csv(out / "robustness.csv", index=False)
 
@@ -141,6 +146,8 @@ def main() -> None:
               f"(p={main_fit.p_cluster:.3g}), HC3 SE {main_fit.se_hc3:.5f} (p={main_fit.p_hc3:.3g}), "
               f"N={main_fit.n_cards}, sets={main_fit.n_sets}, R2={main_fit.r2:.3f}")
         print(interpret(main_fit))
+        print("\n=== Rarity x set cells (main sample) ===")
+        print(cells.to_string())
         print("\n=== Robustness ===")
         print(robust.drop(columns=["term"]).round(5).to_string(index=False))
     log.info("wrote tables to %s and %d figures to %s", out.relative_to(root), len(paths),

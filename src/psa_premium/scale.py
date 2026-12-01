@@ -285,3 +285,43 @@ def results_table(rows: list[FitResult]) -> pd.DataFrame:
             "effect_of_+10pp": effect, "N": r.n_cards, "sets": r.n_sets, "R2": r.r2, "note": r.note,
         })
     return pd.DataFrame(out)
+
+
+# --- rarity x set (interacted) fixed effects ---------------------------------------
+INTERACTED_FORMULA = "log_premium ~ gem_rate_pp + C(rarity_set)"
+
+
+def add_rarity_set_cells(df: pd.DataFrame) -> pd.DataFrame:
+    """Add `rarity_set` (one level per rarity x set combination) and its card count."""
+    d = df.copy()
+    d["rarity_set"] = d["rarity_type"].astype(str) + " | " + d["set_name"].astype(str)
+    d["cell_size"] = d.groupby("rarity_set")["rarity_set"].transform("size")
+    return d
+
+
+def cell_size_summary(df: pd.DataFrame) -> pd.DataFrame:
+    """How many rarity x set cells (and cards in them) have 1, 2, 3-4, 5+ cards."""
+    sizes = add_rarity_set_cells(df).groupby("rarity_set").size()
+    bins = pd.cut(sizes, [0, 1, 2, 4, np.inf], labels=["1 card", "2 cards", "3-4 cards", "5+ cards"])
+    out = pd.DataFrame({"cells": sizes.groupby(bins, observed=False).size(),
+                        "cards": sizes.groupby(bins, observed=False).sum()})
+    out.loc["total"] = out.sum()
+    return out
+
+
+def fit_interacted(df: pd.DataFrame, label: str) -> FitResult:
+    """Main model with rarity x set fixed effects instead of additive ones.
+
+    Cells with a single card are dropped first: such a card is fit exactly
+    by its own dummy, so it carries no information about the gem-rate slope
+    (the estimate is identical with or without it), and its leverage of 1
+    makes HC3 undefined. Cells of 2+ cards identify the slope from gem-rate
+    differences between cards that share BOTH set and rarity.
+    """
+    d = add_rarity_set_cells(df)
+    singletons = int((d["cell_size"] == 1).sum())
+    kept = d[d["cell_size"] >= 2]
+    n_cells = kept["rarity_set"].nunique()
+    return fit_model(kept, INTERACTED_FORMULA, label, min_category_count=1,
+                     note=f"{n_cells} rarity x set cells; {singletons} singleton-cell cards dropped "
+                          f"(no information on the slope)")

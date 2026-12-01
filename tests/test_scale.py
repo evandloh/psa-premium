@@ -133,3 +133,21 @@ def test_load_cards_from_database():
     assert (row["psa10_median"], row["psa9_median"]) == (300.0, 100.0)
     assert (row["psa9_sales"], row["psa9_window"]) == (7, 180)
     assert (row["psa_10"], row["pop_total"]) == (40, 100)
+
+
+def test_interacted_model_drops_singletons_without_changing_slope():
+    import statsmodels.formula.api as smf
+    from psa_premium.scale import (INTERACTED_FORMULA, add_rarity_set_cells, cell_size_summary,
+                                   fit_interacted)
+    df = add_features(make_cards(n_sets=6, per_set=30, slope=-0.02), pd.Timestamp("2026-12-01"))
+    extra = df.iloc[[0]].copy()
+    extra["pokeinvest_id"], extra["rarity_type"] = "pi_lonely", "HR"      # a 1-card cell
+    df = pd.concat([df, extra], ignore_index=True)
+
+    cells = cell_size_summary(df)
+    assert cells.loc["1 card", "cells"] == 1 and cells.loc["total", "cards"] == len(df)
+    r = fit_interacted(df, "interacted")
+    assert r.n_cards == len(df) - 1 and "1 singleton" in r.note
+    full = smf.ols(INTERACTED_FORMULA, add_rarity_set_cells(df)).fit().params["gem_rate_pp"]
+    assert r.coef == pytest.approx(full)                                  # singleton changes nothing
+    assert r.ci_low < -0.02 < r.ci_high

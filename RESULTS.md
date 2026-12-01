@@ -10,9 +10,11 @@ Snapshot of 2026-12-01 · 1,392 cards · 56 English sets (2017–2026) · reprod
   (95% CI −21% to −13%, standard errors clustered by set). This holds after controlling for set
   and for rarity, as separate additive fixed effects (not rarity × set cells; see [Methods](#4-methods)).
 * The estimate is **stable**. It barely moves when any one of the 56 sets is left out (range
-  −16% to −18%), when recent sets or subset cards are dropped, when the sale-count and price-window
-  thresholds are loosened. (A PSA 9 price control doesn't change it either, but that check is
-  mechanically tied to the outcome; see the note under the robustness table.)
+  −16% to −18%), when recent sets or subset cards are dropped, or when the sale-count and price-window
+  thresholds are loosened. With a separate fixed effect for every rarity × set combination it is
+  smaller, −13% (CI −18% to −7%), but still clearly negative. Adding a PSA 9 price control doesn't
+  change it, but that check is mechanically tied to the outcome (see the note under the robustness
+  table).
 * This **reverses the original 45-card conclusion**, which found no effect once sets were controlled
   for. The two results don't contradict each other. The original confidence interval was very wide
   and includes the new estimate. Five sets were too few to separate gem rate from set.
@@ -140,7 +142,7 @@ counts: [`reports/collection_plan.csv`](reports/collection_plan.csv).
   So it assumes, for example, that Special Illustration Rares carry the same premium gap relative to
   Ultra Rares in every set. β is identified from gem-rate differences within sets, *after* removing
   an average rarity effect; it is not estimated only from cards that share both set and rarity.
-  An interacted rarity × set model was not run.
+  A robustness row fits the interacted version, with one fixed effect per rarity × set cell (below).
 * **Standard errors clustered by set** (56 clusters) are the main ones. Cards in one set share
   shocks (a hyped release, a grading cohort), so their errors are correlated. HC3 standard errors are
   shown alongside. The clustered SE (0.0023) is about twice the HC3 SE (0.0012), so within-set
@@ -179,12 +181,34 @@ premium difference of about 19%. Across the whole sample the median premium is *
 | Without subset cards (Shiny Vault, Trainer / Galarian Gallery) | −0.0171 (0.0023) | −15.7% (−19.6% to −11.7%) | 1,358 | 56 |
 | Looser filters (≥ 3 sales, windows ≤ 365 days) | −0.0150 (0.0020) | −14.0% (−17.4% to −10.4%) | 2,624 | 57 |
 | Main + ln(PSA 9 price) control ‡ | −0.0195 (0.0025) | −17.7% (−21.7% to −13.6%) | 1,392 | 56 |
+| Rarity × set (interacted) FE, singleton cells dropped § | −0.0139 (0.0031) | −13.0% (−18.3% to −7.3%) | 1,351 | 56 |
 | Rarity FE only (no set FE) | −0.0197 (0.0018) | −17.9% (−20.8% to −14.9%) | 1,392 | 56 |
 | No fixed effects | −0.0207 (0.0019) | −18.7% (−21.7% to −15.6%) | 1,392 | 56 |
 | Leave-one-set-out, 56 folds | −0.0196 to −0.0176 | range −17.8% to −16.1% | 1,317–1,389 | 55 |
 | *Elasticity comparison (log-log + ln PSA 9 price, as in the original):* | | | | |
 | Original spec on the Phase 2 sample ‡ | elasticity −0.72 (0.10) | 10% lower gem rate → premium +7.8% (+5.6% to +10.2%) | 1,392 | 56 |
 | **Original result:** 45 cards / 5 sets, 2026-11-29 (HC3 only) ‡ | elasticity −0.10 (0.76) | 10% lower gem rate → +1.1% (−13.6% to +18.3%), p = 0.89 | 45 | 5 |
+
+§ **Interacted rarity × set fixed effects.** Here β comes only from gem-rate differences between
+cards that share both set and rarity (e.g. two Special Illustration Rares from the same set). The
+main sample has 204 rarity × set cells:
+
+| Cards in cell | Cells | Cards |
+|---|---|---|
+| 1 | 41 | 41 |
+| 2 | 23 | 46 |
+| 3–4 | 30 | 102 |
+| 5+ | 110 | 1,203 |
+| **Total** | **204** | **1,392** |
+
+**64 cells have only 1–2 cards** (87 cards). The 41 single-card cells are dropped before fitting: a
+lone card is fit exactly by its own dummy, so it carries no information about β (β is identical with
+or without them; checked), and it would make HC3 undefined. Each 2-card cell adds just one
+within-cell comparison. Most of the identifying variation comes from the 110 cells with 5+ cards.
+The effect is smaller than in the main model (−13.0% vs −17.1%), but still clearly negative
+(p = 5×10⁻⁵, clustered). So part of the additive estimate comes from comparing cards of *different*
+rarities within a set, beyond the average rarity gap, but most of the link holds among cards that
+share both set and rarity. Source: [`reports/phase2/rarity_set_cells.csv`](reports/phase2/rarity_set_cells.csv).
 
 ‡ **Read these rows cautiously: ln(PSA 9 price) appears on both sides.** The outcome is
 ln(PSA 10) − ln(PSA 9), so any noise in the PSA 9 median moves the outcome down and the control up
@@ -212,6 +236,8 @@ the same sign in 56/56 folds and p < 0.05 in 56/56. The largest moves come from 
 * **The within-set relationship.** It is negative, sizeable and precisely estimated, and it survives
   every check above. No single set drives it: across all 56 leave-one-out folds it moves by only about
   ±1 pp of effect.
+* **It holds within rarity × set cells.** With a separate intercept for every rarity in every set,
+  the effect shrinks to −13.0% (CI −18.3% to −7.3%) but stays clearly negative.
 * **It isn't just an era or set story.** Removing set and rarity controls changes the estimate only
   from −18.7% to −17.1%. So the link appears both between sets and within them.
 * **It isn't the thresholds.** Loosening to ≥ 3 sales and ≤ 365-day windows nearly doubles N and
