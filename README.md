@@ -85,8 +85,9 @@ these partial rows and refuses to compute an EV from them, rather than treating 
 
 **Cost of a run** (47-card example universe): first fetch = 47 × 4 = **188** calls
 (prices + population + PSA 9 sales + PSA 10 sales). Later weekly runs = 47 × 3 = **141**
-(population is still fresh). A 4-week month ≈ 188 + 3 × 141 = **611** calls. Weekly runs fit the
-900 budget up to roughly 65 cards; past that, fetch every two weeks. `--history` adds 2 calls per card.
+(population is still fresh). A 4-week month ≈ 188 + 3 × 141 = **611** calls. In a month with five
+weekly runs a card costs 4 + 4 × 3 = 16 calls, so weekly runs fit the 7,000-call budget up to roughly
+430 cards; past that, fetch every two weeks. `--history` adds 2 calls per card.
 
 ## Setup (once)
 

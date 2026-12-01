@@ -9,8 +9,9 @@ Per card (cache permitting):
 Budget math for the default 47-card universe:
     first run  = 47 * 4 = 188 calls
     each later weekly run = 47 * 3 = 141 calls (population still fresh)
-    a 4-week month ~ 188 + 3 * 141 = 611 calls -> fits in the 900 budget.
-Rule of thumb: weekly runs fit in budget up to about 65 cards.
+    a 4-week month ~ 188 + 3 * 141 = 611 calls.
+Rule of thumb: a 5-run month costs 16 calls per card, so weekly runs fit the
+7,000-call budget up to about 430 cards (the 1,000-call free tier: about 55).
 """
 
 from __future__ import annotations

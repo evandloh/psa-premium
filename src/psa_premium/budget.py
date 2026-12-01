@@ -1,6 +1,7 @@
 """Persistent monthly API call counter.
 
-The free PokeInvest key allows 1,000 calls per calendar month. This module
+A PokeInvest key has a monthly call limit (1,000 on the free tier; this
+project's key allows 10,000, of which the pipeline uses 7,000). This module
 records every call we send in data/api_usage.json, so the count survives
 between runs, and refuses calls once our own (lower) budget is used up.
 """
