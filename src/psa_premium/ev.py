@@ -56,13 +56,52 @@ log = logging.getLogger(__name__)
 GRADES = list(range(10, 0, -1))   # 10, 9, ..., 1 (display order)
 
 
+class PartialPopulationError(ValueError):
+    """Population counts are incomplete, so grade probabilities can't be estimated.
+
+    Rows written from /api/prices (collect_sets.py in 'prices' mode) carry only
+    the PSA 10 count and the total; PSA 1-9 are NULL. Treating NULL as 0 would
+    put every graded copy at PSA 10 and inflate the EV, so we refuse instead.
+    """
+
+
+def _is_missing(value: Any) -> bool:
+    """True for None/NaN: a count we don't know (as opposed to a known 0)."""
+    return value is None or (isinstance(value, float) and np.isnan(value)) or bool(pd.isna(value))
+
+
+def missing_grades(pop_row: dict[int, Any]) -> list[int]:
+    """Grades 1-10 whose count is NULL in a stored population row."""
+    return [g for g in range(1, 11) if _is_missing(pop_row.get(g))]
+
+
+def is_partial_population(pop_row: dict[int, Any]) -> bool:
+    """True for a row with no PSA 1-9 breakdown at all (written from /api/prices).
+
+    Why "all of 1-9" and not "any": the /api/population schema allows null for
+    a single grade, and such a row still holds the real distribution. (In the
+    47 cached responses, empty grades came back as 0, never null.)
+    """
+    return all(_is_missing(pop_row.get(g)) for g in range(1, 10))
+
+
 # --- probabilities ----------------------------------------------------------------
 def grade_probabilities(pop_counts: dict[int, int]) -> dict[int, float]:
-    """Population counts -> P(grade). Missing grades count as 0.
+    """Population counts -> P(grade). Grades left out of the dict count as 0.
+
+    Left out is fine (manual `--pop "10=500,9=1200"` lists only grades that
+    exist). A grade present with value None/NaN is NOT: that is an unknown
+    count from a partial row, and raises PartialPopulationError.
 
     We divide by the sum of the PSA 1-10 counts rather than the API's
     `total`, so the probabilities are guaranteed to add up to exactly 1.
     """
+    unknown = sorted(g for g, v in pop_counts.items() if _is_missing(v))
+    if unknown:
+        raise PartialPopulationError(
+            f"PSA population counts unknown for grade(s) {unknown}; refusing to treat them as 0. "
+            "Fetch the full population (collect_sets.py --mode prices+population --cards ...) "
+            "or pass --pop.")
     counts = {g: max(0, int(pop_counts.get(g) or 0)) for g in GRADES}
     total = sum(counts.values())
     if total == 0:
@@ -221,11 +260,32 @@ def load_card_inputs(conn: sqlite3.Connection, card_id: str, settings: dict[str,
     cards = db.read_table(conn, "SELECT * FROM cards WHERE pokeinvest_id = ?", (card_id,))
     if cards.empty:
         raise ValueError(f"{card_id} is not in the database. Add it to the universe and run scripts/fetch.py.")
-    pop = db.read_table(conn, "SELECT * FROM population_snapshots WHERE pokeinvest_id = ? "
-                              "ORDER BY snapshot_date DESC LIMIT 1", (card_id,))
-    if pop.empty:
+    pops = db.read_table(conn, "SELECT * FROM population_snapshots WHERE pokeinvest_id = ? "
+                               "ORDER BY snapshot_date DESC", (card_id,))
+    if pops.empty:
         raise ValueError(f"No population data for {card_id}; run scripts/fetch.py.")
-    pop_counts = {g: pop[f"psa_{g}"].iloc[0] for g in range(1, 11)}
+    # Newest COMPLETE row. Partial rows (from /api/prices) only have PSA 10 + total.
+    complete = [r for _, r in pops.iterrows()
+                if not is_partial_population({g: r[f"psa_{g}"] for g in range(1, 11)})]
+    if complete:
+        pop = complete[0].to_frame().T
+        if pop["snapshot_date"].iloc[0] != pops["snapshot_date"].iloc[0]:
+            log.warning("%s: newest population row (%s) is partial; using the full row from %s",
+                        card_id, pops["snapshot_date"].iloc[0], pop["snapshot_date"].iloc[0])
+        raw_counts = {g: pop[f"psa_{g}"].iloc[0] for g in range(1, 11)}
+        stray = missing_grades(raw_counts)
+        if stray:
+            known = sum(int(v) for v in raw_counts.values() if not _is_missing(v))
+            log.warning("%s: API gave null for PSA %s in a full population row; treated as 0 "
+                        "(known grades sum to %d, API total %s).", card_id, stray, known,
+                        pop["total"].iloc[0])
+        pop_counts = {g: 0 if _is_missing(v) else int(v) for g, v in raw_counts.items()}
+    else:
+        # Keep the NULLs: grade_probabilities refuses them, unless --pop replaces them.
+        pop = pops.head(1)
+        pop_counts = {g: pop[f"psa_{g}"].iloc[0] for g in range(1, 11)}
+        log.warning("%s has only partial population data (PSA 10 + total, no PSA 1-9 breakdown).",
+                    card_id)
 
     snap = db.read_table(conn, "SELECT * FROM price_snapshots WHERE pokeinvest_id = ? AND snapshot_date = "
                                "(SELECT MAX(snapshot_date) FROM price_snapshots WHERE pokeinvest_id = ?)",
@@ -331,7 +391,10 @@ def main(argv: list[str] | None = None) -> None:
 
     raw_market = args.raw_market or raw_market or args.raw
     prices = resolve_prices(observed, raw_market, costs)
-    pop_probs = grade_probabilities(pop_counts)
+    try:
+        pop_probs = grade_probabilities(pop_counts)
+    except PartialPopulationError as exc:
+        parser.error(f"{label}: {exc}")
     results = scenarios(pop_probs, prices, args.raw, costs, args.condition)
     print(format_report(label, args.raw, results, costs))
 

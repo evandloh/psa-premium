@@ -36,24 +36,28 @@ Docs were checked against the live site and `openapi.json` on 2026-11-27.
 
 Limits to keep in mind:
 
-* **Free tier: 1,000 calls / calendar month.** See the budget design below.
+* **Key limit: 10,000 calls / calendar month** (raised from the free tier's 1,000; free through
+  March 2027). The pipeline stops at 7,000 and keeps 3,000 in reserve. See the budget design below.
 * Prices are **medians of observed sales**. Unsold listings, private deals and hidden best-offer
   discounts are invisible, so sold-price data may run high.
 * Search returns no rarity or official card number, so `rarity_type` comes from `config/sets.yaml`,
-  entered by hand.
+  entered by hand (Phase 1 cards get it from the TCGplayer catalog instead).
+* There is no "list every card in a set" endpoint. Phase 1 gets complete set lists from
+  [TCGCSV](https://tcgcsv.com), a free mirror of TCGplayer's catalog. PokeInvest accepts a TCGplayer
+  product ID wherever it takes a `pi_` ID, so no search calls are needed.
 * PokeInvest already holds back some sales (lots, proxies, other printings) by default. Our own
   keyword/outlier filters are a second layer on top.
 
 ## API budget design
 
-The free key allows 1,000 calls a month, so the pipeline is designed around that number:
+The key allows 10,000 calls a month, so the pipeline is designed around that number:
 
 * **Disk cache.** Every raw response is saved to `data/raw/{endpoint}/{key}_{YYYY-MM-DD}.json`.
   A response younger than its freshness window (prices/sales **7 days**, population **30 days**,
   configurable in `config/settings.yaml`) is reused, so the call is never paid for twice. The
   database can be rebuilt from these files at zero cost.
 * **Persistent counter.** `data/api_usage.json` counts calls per calendar month and per endpoint.
-  Each call is checked against a budget (default **900**, leaving headroom) *before* it is sent.
+  Each call is checked against a budget (default **7,000**, keeping 3,000 in reserve) *before* it is sent.
   Every request actually sent counts, including failed ones: over-counting is safe,
   under-counting isn't. Remaining budget is logged at the end of every run.
 * **`--dry-run`** on `build_universe.py` and `fetch.py` prints how many calls a run *would* make
@@ -63,6 +67,21 @@ The free key allows 1,000 calls a month, so the pipeline is designed around that
 * **Polite rate:** at most 1 request per second.
 * Search is documented as keyless. The docs don't say whether it counts toward the quota, so it is
   counted anyway (`count_search_against_budget: true`).
+
+**Phase 1: complete sets** (`scripts/collect_sets.py`). Cost per card depends on the mode:
+`prices` = **1 call** (PSA 9 + PSA 10 medians, sale counts, PSA 10 count and PSA total → gem rate;
+matches `/api/population`'s gem rate on all 47 cached cards), `prices+population` = 2 (adds the
+PSA 1–9 breakdown the EV calculator uses), `full` = 4 (adds individual PSA 9/10 sales). Sets are
+chosen cheapest first, which maximises the **number of complete sets** that fit (the analysis
+needs set-level variation); when every set fits, every set is taken. A card PokeInvest 404s is
+remembered in `catalog_cards` and not paid for again. Common and Uncommon cards are excluded by
+default (`collection.exclude_rarities`); per-set counts of excluded cards are written to
+`reports/collection_plan.csv`. Plan for 7,000 calls (2026-12-01), `prices` mode, Common/Uncommon
+excluded: **all 57 sets, 5,446 cards, 5,399 calls** (5,279 cards excluded). Without the rarity cut:
+42 of 57 sets.
+
+Rows written from `/api/prices` hold only the PSA 10 count and total. The EV calculator detects
+these partial rows and refuses to compute an EV from them, rather than treating PSA 1–9 as zero.
 
 **Cost of a run** (47-card example universe): first fetch = 47 × 4 = **188** calls
 (prices + population + PSA 9 sales + PSA 10 sales). Later weekly runs = 47 × 3 = **141**
@@ -97,6 +116,11 @@ python scripts/build_universe.py --auto        # or: take top match, flag weak o
 python scripts/fetch.py --dry-run              # how many calls? within budget?
 python scripts/fetch.py                        # -> data/cards.db
 python scripts/fetch.py --history              # optional: + price history (2 extra calls/card)
+
+# 2b. Phase 1: every card of complete English sets (config/collection.yaml)
+python scripts/collect_sets.py --dry-run --compare-modes   # plan + cost, no PokeInvest calls
+python scripts/collect_sets.py --limit 5                   # probe: 5 cards
+python scripts/collect_sets.py                             # fetch the planned sets (~2 h at 1 call/s)
 
 # 3. Q1 analysis (zero API calls)
 python scripts/run_analysis.py                 # -> reports/*.csv, reports/figures/*.png

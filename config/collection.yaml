@@ -1,0 +1,73 @@
+# Complete English sets for the Phase 1 collection (scripts/collect_sets.py).
+#
+# Generated on 2026-12-01 from TCGCSV (https://tcgcsv.com), a free daily mirror of
+# TCGplayer's catalog. Each set lists its TCGplayer group ids: the main group first,
+# then any subset that is part of the same booster product (Trainer Gallery, Shiny
+# Vault, Galarian Gallery, Classic Collection). Subsets are folded into the parent
+# set so leave-one-set-out treats them as one set.
+#
+# Scope: main expansions and special sets released 2016-12-01 or later. Left out on
+# purpose: promos, McDonald's, trainer kits, Prize Pack, Battle Academy, Trick or
+# Trade, energies, My First Battle, Trading Card Game Classic, and unreleased sets.
+#
+# `name` must match the set_name used in config/sets.yaml for overlapping sets, or
+# one set would split into two in the analysis. Comment a set out to skip it.
+
+sets:
+  - {name: "Sun & Moon", release_date: "2017-02-03", code: SM01, tcgplayer_groups: [1863]}
+  - {name: "Guardians Rising", release_date: "2017-05-05", code: SM02, tcgplayer_groups: [1919]}
+  - {name: "Burning Shadows", release_date: "2017-08-04", code: SM03, tcgplayer_groups: [1957]}
+  - {name: "Shining Legends", release_date: "2017-10-06", code: SHL, tcgplayer_groups: [2054]}
+  - {name: "Crimson Invasion", release_date: "2017-11-03", code: SM04, tcgplayer_groups: [2071]}
+  - {name: "Ultra Prism", release_date: "2018-02-02", code: SM05, tcgplayer_groups: [2178]}
+  - {name: "Forbidden Light", release_date: "2018-05-04", code: SM06, tcgplayer_groups: [2209]}
+  - {name: "Celestial Storm", release_date: "2018-08-03", code: CES, tcgplayer_groups: [2278]}
+  - {name: "Dragon Majesty", release_date: "2018-09-07", code: DRM, tcgplayer_groups: [2295]}
+  - {name: "Lost Thunder", release_date: "2018-11-02", code: SM8, tcgplayer_groups: [2328]}
+  - {name: "Team Up", release_date: "2019-02-01", code: SM9, tcgplayer_groups: [2377]}
+  - {name: "Detective Pikachu", release_date: "2019-04-05", code: DEP, tcgplayer_groups: [2409]}
+  - {name: "Unbroken Bonds", release_date: "2019-05-03", code: SM10, tcgplayer_groups: [2420]}
+  - {name: "Unified Minds", release_date: "2019-08-02", code: SM11, tcgplayer_groups: [2464]}
+  - {name: "Hidden Fates", release_date: "2019-08-23", code: HIF, tcgplayer_groups: [2480, 2594]}
+  - {name: "Cosmic Eclipse", release_date: "2019-11-01", code: SM12, tcgplayer_groups: [2534]}
+  - {name: "Sword & Shield", release_date: "2020-02-07", code: SWSH01, tcgplayer_groups: [2585]}
+  - {name: "Rebel Clash", release_date: "2020-05-01", code: SWSH02, tcgplayer_groups: [2626]}
+  - {name: "Darkness Ablaze", release_date: "2020-08-14", code: SWSH03, tcgplayer_groups: [2675]}
+  - {name: "Champion's Path", release_date: "2020-09-25", code: CHP, tcgplayer_groups: [2685]}
+  - {name: "Vivid Voltage", release_date: "2020-11-13", code: SWSH04, tcgplayer_groups: [2701]}
+  - {name: "Shining Fates", release_date: "2021-02-19", code: SHF, tcgplayer_groups: [2754, 2781]}
+  - {name: "Battle Styles", release_date: "2021-03-19", code: SWSH05, tcgplayer_groups: [2765]}
+  - {name: "Chilling Reign", release_date: "2021-06-18", code: SWSH06, tcgplayer_groups: [2807]}
+  - {name: "Evolving Skies", release_date: "2021-08-27", code: SWSH07, tcgplayer_groups: [2848]}
+  - {name: "Celebrations", release_date: "2021-10-08", code: CLB, tcgplayer_groups: [2867, 2931]}
+  - {name: "Fusion Strike", release_date: "2021-11-12", code: SWSH08, tcgplayer_groups: [2906]}
+  - {name: "Brilliant Stars", release_date: "2022-02-25", code: SWSH09, tcgplayer_groups: [2948, 3020]}
+  - {name: "Astral Radiance", release_date: "2022-05-27", code: SWSH10, tcgplayer_groups: [3040, 3068]}
+  - {name: "Pokémon GO", release_date: "2022-07-01", code: PGO, tcgplayer_groups: [3064]}
+  - {name: "Lost Origin", release_date: "2022-09-09", code: SWSH11, tcgplayer_groups: [3118, 3172]}
+  - {name: "Silver Tempest", release_date: "2022-11-11", code: SWSH12, tcgplayer_groups: [3170, 17674]}
+  - {name: "Crown Zenith", release_date: "2023-01-20", code: CRZ, tcgplayer_groups: [17688, 17689]}
+  - {name: "Scarlet & Violet", release_date: "2023-03-31", code: SVI, tcgplayer_groups: [22873]}
+  - {name: "Paldea Evolved", release_date: "2023-06-09", code: PAL, tcgplayer_groups: [23120]}
+  - {name: "Obsidian Flames", release_date: "2023-08-11", code: OBF, tcgplayer_groups: [23228]}
+  - {name: "Scarlet & Violet 151", release_date: "2023-09-22", code: MEW, tcgplayer_groups: [23237]}
+  - {name: "Paradox Rift", release_date: "2023-11-03", code: PAR, tcgplayer_groups: [23286]}
+  - {name: "Paldean Fates", release_date: "2024-01-26", code: PAF, tcgplayer_groups: [23353]}
+  - {name: "Temporal Forces", release_date: "2024-03-22", code: TEF, tcgplayer_groups: [23381]}
+  - {name: "Twilight Masquerade", release_date: "2024-05-24", code: TWM, tcgplayer_groups: [23473]}
+  - {name: "Shrouded Fable", release_date: "2024-08-02", code: SFA, tcgplayer_groups: [23529]}
+  - {name: "Stellar Crown", release_date: "2024-09-13", code: SCR, tcgplayer_groups: [23537]}
+  - {name: "Surging Sparks", release_date: "2024-11-08", code: SSP, tcgplayer_groups: [23651]}
+  - {name: "Prismatic Evolutions", release_date: "2025-01-17", code: PRE, tcgplayer_groups: [23821]}
+  - {name: "Journey Together", release_date: "2025-03-28", code: JTG, tcgplayer_groups: [24073]}
+  - {name: "Destined Rivals", release_date: "2025-05-30", code: DRI, tcgplayer_groups: [24269]}
+  - {name: "White Flare", release_date: "2025-07-18", code: WHT, tcgplayer_groups: [24326]}
+  - {name: "Black Bolt", release_date: "2025-07-18", code: BLK, tcgplayer_groups: [24325]}
+  - {name: "Mega Evolution", release_date: "2025-09-26", code: MEG, tcgplayer_groups: [24380]}
+  - {name: "Phantasmal Flames", release_date: "2025-11-14", code: PFL, tcgplayer_groups: [24448]}
+  - {name: "Ascended Heroes", release_date: "2026-01-30", code: ASC, tcgplayer_groups: [24541]}
+  - {name: "Perfect Order", release_date: "2026-03-27", code: POR, tcgplayer_groups: [24587]}
+  - {name: "Chaos Rising", release_date: "2026-05-22", code: CRI, tcgplayer_groups: [24655]}
+  - {name: "Pitch Black", release_date: "2026-07-17", code: PBL, tcgplayer_groups: [24688]}
+  - {name: "30th Celebration", release_date: "2026-09-16", code: 30C, tcgplayer_groups: [24722]}
+  - {name: "Delta Reign", release_date: "2026-11-06", code: DLR, tcgplayer_groups: [24831]}

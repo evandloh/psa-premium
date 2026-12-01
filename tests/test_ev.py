@@ -1,5 +1,8 @@
 """EV math on an example small enough to compute on paper."""
 
+import sqlite3
+from pathlib import Path
+
 import pytest
 
 from psa_premium.ev import (GradePrice, expected_value, grade_probabilities, resolve_prices,
@@ -66,3 +69,66 @@ def test_haircut_lowers_ev():
     sc = scenarios(probs, prices, 30, COSTS)
     assert sc["optimistic copy"].expected_profit > sc["pop report as-is"].expected_profit \
         > sc["base (haircut)"].expected_profit
+
+
+# --- partial population rows (written from /api/prices: PSA 10 + total only) ----------
+from datetime import date
+
+from conftest import load_fixture
+from psa_premium import db
+from psa_premium.ev import (PartialPopulationError, is_partial_population, load_card_inputs, main,
+                            missing_grades)
+
+
+def _db_with_partial_row():
+    conn = db.connect(":memory:")
+    db.upsert_cards(conn, [{"pokeinvest_id": "pi_test", "name": "Testmon ex", "set_name": "Test Set"}])
+    prices = load_fixture("prices_pi_test.json")          # population: psa_10=250, psa_total=1000
+    db.insert_prices(conn, "pi_test", prices, date(2026, 12, 1))
+    db.insert_population_from_prices(conn, "pi_test", prices, date(2026, 12, 1))
+    return conn
+
+
+def test_grade_probabilities_refuses_unknown_counts():
+    with pytest.raises(PartialPopulationError):
+        grade_probabilities({10: 250, 9: None, 8: float("nan")})
+    # Grades simply left out (manual --pop) still count as 0.
+    assert grade_probabilities({10: 1, 9: 3})[8] == 0.0
+
+
+def test_partial_row_never_becomes_a_misleading_ev(settings):
+    conn = _db_with_partial_row()
+    ci = load_card_inputs(conn, "pi_test", settings)
+    assert ci.pop_counts[10] == 250 and missing_grades(ci.pop_counts) == list(range(1, 10))
+    assert is_partial_population(ci.pop_counts)
+    # Treating NULL as 0 would have given P(10) = 1.0; we refuse instead.
+    with pytest.raises(PartialPopulationError):
+        grade_probabilities(ci.pop_counts)
+
+
+def test_full_row_is_preferred_over_newer_partial_row(settings):
+    conn = _db_with_partial_row()                         # partial row on 2026-12-01
+    db.insert_population(conn, "pi_test", load_fixture("population_pi_test.json"), date(2026, 11, 20))
+    ci = load_card_inputs(conn, "pi_test", settings)
+    # The fixture's psa_1 is null (the schema allows it): a stray null in a full
+    # row becomes 0 with a warning; the row is not "partial".
+    assert not missing_grades(ci.pop_counts) and ci.pop_counts[1] == 0
+    assert grade_probabilities(ci.pop_counts)[10] == pytest.approx(0.25)
+
+
+def test_cli_refuses_partial_population(tmp_path, monkeypatch, capsys):
+    root = tmp_path
+    (root / "config").mkdir()
+    real = Path(__file__).parent.parent / "config"
+    for name in ("settings.yaml", "costs.yaml"):
+        (root / "config" / name).write_text((real / name).read_text())
+    conn = _db_with_partial_row()
+    (root / "data").mkdir()
+    disk = sqlite3.connect(root / "data" / "cards.db")
+    conn.backup(disk)
+    disk.close()
+    monkeypatch.setenv("PSA_PREMIUM_ROOT", str(root))
+    with pytest.raises(SystemExit) as exc:
+        main(["--id", "pi_test", "--raw", "40"])
+    assert exc.value.code == 2
+    assert "refusing to treat them as 0" in capsys.readouterr().err

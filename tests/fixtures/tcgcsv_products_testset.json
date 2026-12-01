@@ -1,0 +1,25 @@
+{
+  "success": true,
+  "errors": [],
+  "totalItems": 9,
+  "results": [
+    {"productId": 900001, "name": "Test Set Booster Box", "groupId": 1, "extendedData": [
+      {"name": "Description", "value": "36 booster packs"}]},
+    {"productId": 900002, "name": "Code Card - Test Set Booster Pack", "groupId": 1, "extendedData": [
+      {"name": "Rarity", "value": "Code Card"}, {"name": "Number", "value": "CC"}]},
+    {"productId": 900010, "name": "Testmon", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "001/100"}, {"name": "Rarity", "value": "Common"}]},
+    {"productId": 900011, "name": "Testmon (Poke Ball Pattern)", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "001/100"}, {"name": "Rarity", "value": "Common"}]},
+    {"productId": 900012, "name": "Testmon (Master Ball Pattern)", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "001/100"}, {"name": "Rarity", "value": "Common"}]},
+    {"productId": 900020, "name": "Fakeachu ex - 120/100", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "120/100"}, {"name": "Rarity", "value": "Special Illustration Rare"}]},
+    {"productId": 900030, "name": "Mockolt", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "15/102"}, {"name": "Rarity", "value": "Classic Collection"}]},
+    {"productId": 900031, "name": "Stubbit", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "15/82"}, {"name": "Rarity", "value": "Classic Collection"}]},
+    {"productId": 900040, "name": "Dummyrex", "groupId": 1, "extendedData": [
+      {"name": "Number", "value": "TG05/TG30"}, {"name": "Rarity", "value": "Ultra Rare"}]}
+  ]
+}

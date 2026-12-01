@@ -1,0 +1,58 @@
+set_name,code,release_date,cards_in_set,excluded_common,excluded_uncommon,excluded_known_404,cards_to_fetch,planned_calls,chosen
+Sun & Moon,SM01,2017-02-03,163,44,49,0,70,70,True
+Guardians Rising,SM02,2017-05-05,169,40,38,0,91,91,True
+Burning Shadows,SM03,2017-08-04,169,39,39,0,91,90,True
+Shining Legends,SHL,2017-10-06,78,23,25,0,30,30,True
+Crimson Invasion,SM04,2017-11-03,124,34,26,0,64,64,True
+Ultra Prism,SM05,2018-02-02,173,45,44,0,84,84,True
+Forbidden Light,SM06,2018-05-04,146,33,36,0,77,77,True
+Celestial Storm,CES,2018-08-03,183,40,62,0,81,81,True
+Dragon Majesty,DRM,2018-09-07,78,23,23,0,32,32,True
+Lost Thunder,SM8,2018-11-02,236,56,59,0,121,121,True
+Team Up,SM9,2019-02-01,196,45,48,0,103,103,True
+Detective Pikachu,DEP,2019-04-05,18,8,0,0,10,10,True
+Unbroken Bonds,SM10,2019-05-03,234,62,53,0,119,119,True
+Unified Minds,SM11,2019-08-02,258,65,72,0,121,121,True
+Hidden Fates,HIF,2019-08-23,163,18,17,0,128,128,True
+Cosmic Eclipse,SM12,2019-11-01,271,67,66,0,138,138,True
+Sword & Shield,SWSH01,2020-02-07,216,60,56,0,100,100,True
+Rebel Clash,SWSH02,2020-05-01,209,50,51,0,108,108,True
+Darkness Ablaze,SWSH03,2020-08-14,201,53,50,0,98,98,True
+Champion's Path,CHP,2020-09-25,80,21,23,0,36,36,True
+Vivid Voltage,SWSH04,2020-11-13,203,44,46,0,113,113,True
+Shining Fates,SHF,2021-02-19,195,18,13,0,164,164,True
+Battle Styles,SWSH05,2021-03-19,183,41,46,0,96,96,True
+Chilling Reign,SWSH06,2021-06-18,233,43,46,0,144,144,True
+Evolving Skies,SWSH07,2021-08-27,237,42,51,0,144,143,True
+Celebrations,CLB,2021-10-08,50,0,0,0,50,50,True
+Fusion Strike,SWSH08,2021-11-12,284,89,83,0,112,112,True
+Brilliant Stars,SWSH09,2022-02-25,216,42,46,0,128,128,True
+Astral Radiance,SWSH10,2022-05-27,246,40,47,0,159,159,True
+Pokémon GO,PGO,2022-07-01,88,22,20,0,46,46,True
+Lost Origin,SWSH11,2022-09-09,247,49,50,0,148,148,True
+Silver Tempest,SWSH12,2022-11-11,245,53,56,0,136,136,True
+Crown Zenith,CRZ,2023-01-20,230,42,29,0,159,158,True
+Scarlet & Violet,SVI,2023-03-31,258,105,60,0,93,93,True
+Paldea Evolved,PAL,2023-06-09,279,81,70,0,128,127,True
+Obsidian Flames,OBF,2023-08-11,230,92,74,0,64,64,True
+Scarlet & Violet 151,MEW,2023-09-22,207,66,62,0,79,79,True
+Paradox Rift,PAR,2023-11-03,266,81,54,0,131,131,True
+Paldean Fates,PAF,2024-01-26,245,40,25,0,180,180,True
+Temporal Forces,TEF,2024-03-22,218,71,55,0,92,92,True
+Twilight Masquerade,TWM,2024-05-24,226,76,55,0,95,95,True
+Shrouded Fable,SFA,2024-08-02,107,36,20,0,51,51,True
+Stellar Crown,SCR,2024-09-13,175,71,39,0,65,56,True
+Surging Sparks,SSP,2024-11-08,252,88,61,0,103,93,True
+Prismatic Evolutions,PRE,2025-01-17,180,46,33,0,101,91,True
+Journey Together,JTG,2025-03-28,190,85,42,0,63,55,True
+Destined Rivals,DRI,2025-05-30,244,85,62,0,97,87,True
+Black Bolt,BLK,2025-07-18,172,39,31,0,102,102,True
+White Flare,WHT,2025-07-18,173,38,32,0,103,103,True
+Mega Evolution,MEG,2025-09-26,188,67,43,0,78,78,True
+Phantasmal Flames,PFL,2025-11-14,130,43,31,0,56,56,True
+Ascended Heroes,ASC,2026-01-30,295,84,69,0,142,142,True
+Perfect Order,POR,2026-03-27,124,44,24,0,56,56,True
+Chaos Rising,CRI,2026-05-22,122,38,26,0,58,58,True
+Pitch Black,PBL,2026-07-17,120,37,26,0,57,57,True
+30th Celebration,30C,2026-09-16,161,68,0,0,93,93,True
+Delta Reign,DLR,2026-11-06,141,50,33,0,58,57,True

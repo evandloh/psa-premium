@@ -11,6 +11,10 @@ Design choices:
     date), not the date the script ran, so replaying cached data is harmless.
   * The ungraded (raw) price is stored in price_snapshots as grader='RAW',
     grade='RAW' so the EV calculator can find it in the same table.
+  * catalog_cards holds every card of every collected set (from TCGCSV), keyed
+    by TCGplayer product id, with the pi_ id once PokeInvest has told us, and
+    the outcome of the last fetch. A card PokeInvest doesn't know (404) is
+    remembered, so later runs don't pay for it again.
 """
 
 from __future__ import annotations
@@ -67,6 +71,18 @@ CREATE TABLE IF NOT EXISTS sales (
     title         TEXT NOT NULL DEFAULT '',   -- '' not NULL: SQLite treats NULLs as distinct in UNIQUE
     url           TEXT,
     UNIQUE (pokeinvest_id, sale_date, price_usd, title)
+);
+
+CREATE TABLE IF NOT EXISTS catalog_cards (
+    tcgplayer_id  TEXT PRIMARY KEY,
+    pokeinvest_id TEXT,             -- NULL until the first successful fetch
+    name          TEXT NOT NULL,
+    set_name      TEXT NOT NULL,
+    card_number   TEXT,
+    rarity        TEXT,             -- TCGplayer rarity name
+    release_date  TEXT,
+    status        TEXT NOT NULL DEFAULT 'pending',  -- pending | ok | not_found | error
+    last_checked  TEXT              -- ISO date of the last fetch attempt
 );
 
 CREATE TABLE IF NOT EXISTS price_history (
@@ -130,6 +146,68 @@ def insert_population(conn: sqlite3.Connection, card_id: str, payload: dict[str,
     )
     conn.commit()
     return 1
+
+
+def insert_population_from_prices(conn: sqlite3.Connection, card_id: str,
+                                  payload: dict[str, Any], snapshot_date: date) -> int:
+    """Store the PSA 10 count, total and gem rate embedded in a /api/prices response.
+
+    /api/prices carries population.psa_10 and population.psa_total, which give
+    the same gem rate as /api/population (checked on all 47 cached cards on
+    2026-12-01). Only the PSA 1-9 breakdown is missing, so those columns stay
+    NULL. INSERT OR IGNORE: a full /api/population row for the same day is
+    never overwritten by this partial one. Returns 1 if a row was written.
+    """
+    pop = payload.get("population") or {}
+    psa_10, total = pop.get("psa_10"), pop.get("psa_total")
+    if psa_10 is None or not total:
+        return 0
+    gem = round(100.0 * psa_10 / total, 2)
+    before = conn.total_changes
+    conn.execute(
+        "INSERT OR IGNORE INTO population_snapshots "
+        "(pokeinvest_id, snapshot_date, psa_10, total, gem_rate_pct, psa_last_updated) "
+        "VALUES (?,?,?,?,?,?)",
+        (card_id, snapshot_date.isoformat(), psa_10, total, gem, pop.get("psa_last_updated")),
+    )
+    conn.commit()
+    return conn.total_changes - before
+
+
+def upsert_catalog(conn: sqlite3.Connection, cards: Iterable[Any]) -> int:
+    """Add catalog cards (catalog.CatalogCard). Existing rows keep their status and pi_ id."""
+    data = [(c.tcgplayer_id, c.name, c.set_name, c.number, c.rarity, c.release_date) for c in cards]
+    conn.executemany(
+        "INSERT INTO catalog_cards (tcgplayer_id, name, set_name, card_number, rarity, release_date) "
+        "VALUES (?,?,?,?,?,?) ON CONFLICT(tcgplayer_id) DO UPDATE SET "
+        "name=excluded.name, set_name=excluded.set_name, card_number=excluded.card_number, "
+        "rarity=excluded.rarity, release_date=excluded.release_date", data)
+    conn.commit()
+    return len(data)
+
+
+def mark_catalog(conn: sqlite3.Connection, tcgplayer_id: str, status: str, on: date,
+                 pokeinvest_id: str | None = None) -> None:
+    """Record the outcome of fetching one catalog card."""
+    conn.execute(
+        "UPDATE catalog_cards SET status = ?, last_checked = ?, "
+        "pokeinvest_id = COALESCE(?, pokeinvest_id) WHERE tcgplayer_id = ?",
+        (status, on.isoformat(), pokeinvest_id, tcgplayer_id))
+    conn.commit()
+
+
+def add_card_if_missing(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    """Add a card row unless one exists. Hand-entered rows from universe.csv win."""
+    conn.execute("INSERT OR IGNORE INTO cards VALUES (?, ?, ?, ?, ?, ?)",
+                 (row["pokeinvest_id"], row["name"], row["set_name"], row.get("card_number"),
+                  row.get("rarity_type"), row.get("release_date")))
+    conn.commit()
+
+
+def catalog_status(conn: sqlite3.Connection) -> dict[str, tuple[str, str | None]]:
+    """tcgplayer_id -> (status, pokeinvest_id) for every catalog card."""
+    return {t: (s, p) for t, s, p in
+            conn.execute("SELECT tcgplayer_id, status, pokeinvest_id FROM catalog_cards")}
 
 
 def insert_sales(conn: sqlite3.Connection, card_id: str, payload: dict[str, Any]) -> int:

@@ -130,6 +130,12 @@ class PokeInvestClient:
         self.planned: list[PlannedCall] = []   # filled in dry-run mode
         self.calls_made = 0                     # sent this run
 
+    def has_fresh(self, endpoint: str, card_id: str, **params: Any) -> bool:
+        """True if this call would be served from the cache (costs nothing)."""
+        hit = self.cache.get_fresh(endpoint, make_key(card_id, **params),
+                                   self.freshness[endpoint], self._today())
+        return hit is not None
+
     # --- endpoints --------------------------------------------------------
     def search(self, query: str, limit: int = 8) -> ApiResult | None:
         """GET /api/search?q=...  Find card ids by text. Keyless per the docs."""

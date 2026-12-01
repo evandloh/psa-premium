@@ -2,9 +2,12 @@
 
 api:
   base_url: "https://www.pokeinvest.io"
-  # Free tier = 1,000 calls/month. We stop at 900 to leave headroom for
-  # manual testing and for any call the server counts that we didn't expect.
-  monthly_budget: 900
+  # Key limit = 10,000 calls/month (raised from the free tier's 1,000; free
+  # through March 2027). The pipeline stops at 7,000 and keeps 3,000 in
+  # reserve for manual testing, re-runs, and calls the server counts that we
+  # didn't expect. Every script (fetch, build_universe, collect_sets) shares
+  # this one monthly counter.
+  monthly_budget: 7000
   # Polite rate: at most one request per second.
   min_seconds_between_calls: 1.0
   # Network errors / 5xx are retried at most this many times (429 never is).
@@ -25,6 +28,25 @@ cache:
     population: 30
     price_history: 7
     search: 30
+
+# TCGCSV: free daily mirror of TCGplayer's catalog. Gives the complete card
+# list of every set (PokeInvest has no set-listing endpoint). Not a PokeInvest
+# call, so it never touches the budget. Cached under data/raw/tcgcsv/.
+catalog:
+  base_url: "https://tcgcsv.com/tcgplayer"
+  category_id: 3                  # Pokemon (English)
+  freshness_days: 30              # set lists rarely change after release
+  min_seconds_between_calls: 0.5
+
+collection:
+  # prices | prices+population | full   (1, 2 or 4 calls per card; see collect.py)
+  mode: prices
+  # Calls this collection may plan to spend. The run is also capped by what is
+  # left of api.monthly_budget this month, whichever is lower.
+  budget: 7000
+  # Cards with these TCGplayer rarities are not fetched (most never trade
+  # graded). Per-set counts go to reports/collection_plan.csv. [] = every card.
+  exclude_rarities: ["Common", "Uncommon"]
 
 fetch:
   sales_days: 180                       # look-back passed to /api/sales
