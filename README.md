@@ -342,6 +342,8 @@ notebooks/    analysis.ipynb
 tests/        pytest suite + fixtures/ (no network)
 ```
 
+Code written with AI assistance (Claude). Research question, data choices, and analysis decisions are my own.
+
 ## Attribution
 
 Prices by PokeInvest — https://www.pokeinvest.io. The free API tier requires this credit wherever
