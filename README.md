@@ -127,6 +127,10 @@ python scripts/run_analysis.py                 # v1 (45 cards, 5 sets) -> report
 python scripts/run_phase2.py                   # all sets (1,392 cards, 56 sets) -> reports/phase2/
 jupyter notebook notebooks/analysis.ipynb      # the narrated v1 version
 
+# 3b. Card search (zero API calls): every collected card whose name matches, sorted by PSA 10 price
+python scripts/search.py "umbreon"
+python scripts/search.py "umbreon vmax" --limit 0
+
 # 4. Q2 grading EV (zero API calls; set config/costs.yaml first!)
 python -m psa_premium.ev --id pi_54062 --raw 40
 python -m psa_premium.ev --id pi_54062 --raw 40 --condition 1.3 --plot
@@ -239,7 +243,8 @@ src/psa_premium/
   analysis.py regressions + diagnostics     ev.py       grading EV calculator + CLI
   plots.py    charts (with attribution)    catalog.py  TCGCSV set lists
   collect.py  Phase 1 planning + fetch     scale.py    Phase 2 filters + clustered models
-scripts/      build_universe.py, fetch.py, collect_sets.py, run_analysis.py (v1), run_phase2.py
+  card_search.py  name search for scripts/search.py (typo-tolerant, model residuals)
+scripts/      build_universe.py, fetch.py, collect_sets.py, run_analysis.py (v1), run_phase2.py, search.py
 notebooks/    analysis.ipynb
 tests/        pytest suite + fixtures/ (no network)
 ```
