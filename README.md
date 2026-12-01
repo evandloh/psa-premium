@@ -88,44 +88,137 @@ these partial rows and refuses to compute an EV from them, rather than treating 
 (population is still fresh). A 4-week month ≈ 188 + 3 × 141 = **611** calls. Weekly runs fit the
 900 budget up to roughly 65 cards; past that, fetch every two weeks. `--history` adds 2 calls per card.
 
-## Setup
+## Setup (once)
 
 ```bash
 cd psa-premium
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-pip install -e .                       # makes `psa_premium` importable everywhere
-pip install -r requirements-notebook.txt   # only if you want to run the notebook
-
-cp .env.example .env                   # then paste your key into .env
-# free key: https://www.pokeinvest.io/data-api/free
+pip install -e .
+cp .env.example .env
 ```
 
-`.env` is git-ignored. The key is read from `POKEINVEST_API_KEY` and is never written in code.
+* `pip install -e .` makes the `psa_premium` package importable from the scripts, tests and notebook.
+* To run the notebook, also run `pip install -r requirements-notebook.txt`.
+* Paste your API key into `.env` (free key: https://www.pokeinvest.io/data-api/free). `.env` is
+  git-ignored. The key is read from `POKEINVEST_API_KEY` and is never written in code.
+
+## Everyday use (data already collected)
+
+Once `data/cards.db` exists, everything below runs offline and costs **no API calls**.
+
+**Every time you open a new terminal**, go to the project and activate the virtual environment:
+
+```bash
+cd ~/psa-premium
+source .venv/bin/activate
+```
+
+Your prompt should now start with `(.venv)`. Then:
+
+```bash
+python scripts/search.py "umbreon"
+```
+
+Search card names (typos are tolerated). Results are sorted by PSA 10 price, with PSA 9/10 prices,
+premium, gem rate, population, and the model's predicted premium for cards in the analysis. Add
+`--limit 0` to show every match instead of the top 50.
+
+```bash
+python scripts/run_phase2.py
+```
+
+All-sets analysis (1,392 cards, 56 sets): writes `reports/phase2/` and prints the tables behind
+[RESULTS.md](RESULTS.md).
+
+```bash
+python scripts/run_analysis.py
+```
+
+v1 analysis (45 cards, 5 sets): rewrites `reports/`. It is pinned to the original cards and date, so
+the results never change.
+
+```bash
+python -m psa_premium.ev --id pi_47314 --raw 33
+```
+
+Grading EV for one card. This needs the card's full PSA 1–10 population, which only the v1 cards
+have; see step 4 below.
+
+```bash
+pytest
+```
+
+Run the tests (no network).
+
+## Troubleshooting
+
+**`ModuleNotFoundError: No module named 'psa_premium'`.** The virtual environment isn't active, so
+`python` is a different Python (often conda's, if your prompt shows `(base)`). Run
+`source .venv/bin/activate` and check that the prompt shows `(.venv)`. Or skip activating and call
+the project's Python directly:
+
+```bash
+.venv/bin/python scripts/search.py "umbreon"
+```
+
+To see which Python you are using, run `which python`. It should print a path ending in
+`psa-premium/.venv/bin/python`.
+
+**`quote>` prompt, `zsh: is a directory`, or `file or directory not found: #`.** zsh doesn't treat
+`#` as a comment when commands are typed or pasted, so text after `#` was read as part of the
+command. Press **Ctrl+C** to get back to the prompt and paste the command without the comment. To let
+pasted `#` comments work, run this once (or add it to `~/.zshrc`):
+
+```bash
+setopt interactivecomments
+```
+
+**`fc: event not found`.** A stray `r ` or `!` at the start of a line. In zsh, `r` re-runs an earlier
+command. Retype the command without it.
+
+**`No database at .../data/cards.db`.** The data hasn't been collected on this machine (`data/` is
+not in git). See steps 1–2 below. They cost API calls, so run each with `--dry-run` first.
 
 ## How to run each step
 
-```bash
-# 1. Card universe (edit config/sets.yaml first; every entry is marked "# VERIFY")
-python scripts/build_universe.py --dry-run     # how many searches?
-python scripts/build_universe.py               # interactive: confirm each match
-python scripts/build_universe.py --auto        # or: take top match, flag weak ones for review
-#   -> data/universe.csv
+Each command has its explanation on the line above it, so any line can be pasted on its own.
 
-# 2. Fetch data (run weekly to build a time series of snapshots)
-python scripts/fetch.py --dry-run              # how many calls? within budget?
-python scripts/fetch.py                        # -> data/cards.db
-python scripts/fetch.py --history              # optional: + price history (2 extra calls/card)
+```bash
+# 1. Card universe for v1 (edit config/sets.yaml first; every entry is marked "# VERIFY")
+# How many searches would this make?
+python scripts/build_universe.py --dry-run
+# Interactive: confirm each match
+python scripts/build_universe.py
+# Or: take the top match and flag weak ones for review. Writes data/universe.csv
+python scripts/build_universe.py --auto
+
+# 2. Fetch v1 data (run weekly to build a time series of snapshots)
+# How many calls? Within budget?
+python scripts/fetch.py --dry-run
+# Writes data/cards.db
+python scripts/fetch.py
+# Optional: also price history (2 extra calls per card)
+python scripts/fetch.py --history
 
 # 2b. Phase 1: every card of complete English sets (config/collection.yaml)
-python scripts/collect_sets.py --dry-run --compare-modes   # plan + cost, no PokeInvest calls
-python scripts/collect_sets.py --limit 5                   # probe: 5 cards
-python scripts/collect_sets.py                             # fetch the planned sets (~2 h at 1 call/s)
+# Plan and cost, no PokeInvest calls
+python scripts/collect_sets.py --dry-run --compare-modes
+# Probe: 5 cards
+python scripts/collect_sets.py --limit 5
+# Fetch the planned sets (about 1.5 h at 1 call/s)
+python scripts/collect_sets.py
+# Full PSA 1-10 population for specific cards, for the EV calculator (1 extra call per card)
+python scripts/collect_sets.py --mode prices+population --cards 246684,497675
 
 # 3. Q1 analysis (zero API calls)
-python scripts/run_analysis.py                 # v1 (45 cards, 5 sets) -> reports/*.csv, reports/figures/
-python scripts/run_phase2.py                   # all sets (1,392 cards, 56 sets) -> reports/phase2/
-jupyter notebook notebooks/analysis.ipynb      # the narrated v1 version
+# v1 (45 cards, 5 sets): writes reports/*.csv and reports/figures/
+python scripts/run_analysis.py
+# All sets (1,392 cards, 56 sets): writes reports/phase2/
+python scripts/run_phase2.py
+# The narrated v1 version
+jupyter notebook notebooks/analysis.ipynb
 
 # 3b. Card search (zero API calls): every collected card whose name matches, sorted by PSA 10 price
 python scripts/search.py "umbreon"

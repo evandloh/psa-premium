@@ -289,10 +289,14 @@ the same sign in 56/56 folds and p < 0.05 in 56/56. The largest moves come from 
 ## Reproducing
 
 ```bash
-python scripts/collect_sets.py --dry-run   # Phase 1 plan (no calls); data/cards.db is not in git
-python scripts/run_phase2.py               # this report's tables and figures (no API calls)
+python scripts/collect_sets.py --dry-run
+python scripts/run_phase2.py
 pytest
 ```
+
+The first command shows the Phase 1 collection plan without making calls (`data/cards.db` is not in
+git, so it has to be collected on a new machine). The second rebuilds this report's tables and
+figures with no API calls.
 
 The original 45-card results in `reports/` (coefficients, model comparison, figures) are left
 unchanged for comparison. Phase 2 writes only to `reports/phase2/`.
